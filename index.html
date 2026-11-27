@@ -22,6 +22,8 @@ h1,h2{font-weight:600;letter-spacing:-.01em}
 h2{font-size:1.02rem;margin:0 0 12px}h3{font-size:.84rem;font-weight:600;margin:18px 0 6px;color:var(--sec)}
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar h1{font-size:1.1rem;margin:0}
+[hidden]{display:none!important}
+.chk{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--ink)}.chk input{width:auto;margin:0;accent-color:var(--sec)}
 #burger{padding:7px 9px;line-height:0;border-color:transparent;background:none}
 #burger svg{width:22px;height:22px}
 nav{position:fixed;inset:0 auto 0 0;width:272px;z-index:20;background:var(--side);color:var(--sidet);padding:calc(22px + env(safe-area-inset-top,0px)) 14px 20px;overflow:auto;transform:translateX(-100%);transition:transform .2s}
@@ -39,9 +41,15 @@ nav a:hover:not(.on){background:rgba(239,230,208,.07)}
 main{max-width:820px;margin:0 auto;padding:18px 16px 40px}
 @media (min-width:900px){nav{transform:none}#burger,#ov{display:none!important}.wrap{margin-left:272px}}
 .card,.it{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
-.it{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
+.hd{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.itm{flex:1;min-width:0}
 .itm{flex:1;min-width:0}.itm>b{font-weight:600;font-size:1.02rem}.itm small{color:var(--mut);display:block}
-.bt{display:flex;flex-direction:column;gap:6px}
+.acts{display:flex;gap:2px;flex-shrink:0}
+.ib{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;color:var(--mut)}
+.ib svg{width:18px;height:18px}.ib:hover{color:var(--ink)}
+.ib.p{background:var(--sec);color:var(--sect);border-color:var(--sec);margin-right:4px}
+.ib.d{color:var(--acc)}.ib.n{width:30px;height:30px;color:var(--sec)}
+.sr{display:flex;align-items:center;gap:8px;margin-top:2px}
+.add{width:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}.add svg{width:20px;height:20px}
 label{display:block;font-size:.78rem;color:var(--mut)}
 input,select,textarea{width:100%;padding:9px 10px;margin-top:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 textarea{resize:vertical}
@@ -52,7 +60,7 @@ button:hover,.fbtn:hover{border-color:var(--sec)}
 button.p{background:var(--sec);color:var(--sect);border-color:var(--sec);font-weight:600}
 button.d{color:var(--acc)}
 :focus-visible{outline:2px solid var(--sec);outline-offset:2px}
-.tb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tb input{flex:2;min-width:140px;margin:0}.tb select{flex:1;min-width:110px;margin:0}
+.tb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tb input{flex:1 1 130px;min-width:0;margin:0}.tb select{flex:0 1 124px;min-width:0;margin:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chips i{font-style:normal;font-size:.76rem;color:var(--sec);border:1px solid var(--line);border-radius:20px;padding:1px 10px}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -89,12 +97,16 @@ a{color:var(--acc)}
 <dialog id="dlg"></dialog><div id="toast" role="status"></div>
 
 <script>
-const VERSION="1.0.3";
+const VERSION="1.2.0";
 const $=i=>document.getElementById(i),main=$("main"),dlg=$("dlg");
 const nv=v=>{const x=parseFloat(String(v??"").replace(",","."));return isNaN(x)?0:x},r1=x=>Math.round(x*10)/10;
 const fmt=(v,d=1)=>v.toLocaleString("es-ES",{maximumFractionDigits:d}),eur=v=>v.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chips=a=>a.length?`<div class="chips">${a.map(x=>`<i>${esc(x)}</i>`).join("")}</div>`:"";
+const mnum=n=>{const m=/^masa\s+(\d+)$/i.exec(n||"");return m?+m[1]:0};
+const cnt=()=>+localStorage.getItem("pizza-cnt-masa")||0;
+function nextMasa(){return "Masa "+String(Math.max(cnt(),...D.masas.map(m=>mnum(m.nombre)))+1).padStart(2,"0")}
+function bumpMasa(n){const k=mnum(n);if(k>cnt())localStorage.setItem("pizza-cnt-masa",k)}
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const tm=r=>+new Date(r.fecha||0);
 const fdate=r=>r.fecha?new Date(r.fecha).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}):"";
@@ -110,26 +122,26 @@ const linkHtml=u=>/^https?:\/\//i.test(u||"")?`<a href="${esc(u)}" target="_blan
 /* ---------- Cálculo de masas ---------- */
 function met(r){const n=k=>nv(r[k]),H=n("bf")+n("ff");if(H<=0)return null;
  return{hid:(n("bw")+n("fw"))/H*100,biga:n("bf")/H*100,ref:n("ff")/H*100,lev:(n("bl")+n("fl"))/H*100,sal:n("fs")/H*100,bigaHid:n("bf")>0?n("bw")/n("bf")*100:null}}
-const mChips=m=>m?chips(["Hidr. "+fmt(m.hid)+" %","Biga "+fmt(m.biga)+" %","Lev. "+fmt(m.lev,2)+" %","Sal "+fmt(m.sal,2)+" %"]):"";
+const mChips=m=>m?chips(["Hidr. "+fmt(m.hid)+" %",m.biga>0?"Biga "+fmt(m.biga)+" %":"Sin biga","Lev. "+fmt(m.lev,2)+" %","Sal "+fmt(m.sal,2)+" %"]):"";
 const mW=r=>["bf","bw","bl","ff","fw","fs","fl"].reduce((s,k)=>s+nv(r[k]),0);
 const PF=[["bf","Biga · harina"],["bw","Biga · agua"],["bl","Biga · levadura"],["ff","Harina de refresco"],["fw","Agua masa final"],["fs","Sal"],["fl","Levadura masa final"]];
 const CF=[["H","Harina total (g)",1000],["hid","Hidratación total (%)",65],["biga","Biga sobre harina total (%)",50],["bigaHid","Hidratación de la biga (%)",45],["lev","Levadura total (% s/ harina total)",0.3],["levB","Levadura en la biga (% s/ su harina)",0.2],["sal","Sal (% s/ harina total)",2.5]];
-const CDEF=Object.fromEntries(CF.map(([k,,d])=>[k,String(d)]));
-function calcRes(p){const v=k=>nv(p[k]),H=v("H"),bf=H*v("biga")/100,bw=bf*v("bigaHid")/100,bl=bf*v("levB")/100;
+const CDEF=Object.fromEntries(CF.map(([k,,d])=>[k,String(d)]));CDEF.usaB="1";
+function calcRes(p){const v=k=>nv(p[k]),H=v("H"),on=p.usaB!=="0",bf=on?H*v("biga")/100:0,bw=bf*v("bigaHid")/100,bl=bf*v("levB")/100;
  return{bf,bw,bl,ff:H-bf,fw:H*v("hid")/100-bw,fs:H*v("sal")/100,fl:Math.max(0,H*v("lev")/100-bl)}}
 
 /* ---------- Edición genérica ---------- */
 const fi=(f,d)=>f.t=="area"?`<textarea id="f_${f.k}" rows="3">${esc(d[f.k])}</textarea>`:f.t=="sel"?`<select id="f_${f.k}">${f.o.map(o=>{o=[].concat(o);const v=o[0],l=o[1]??o[0];return`<option value="${esc(v)}"${v==(d[f.k]??"")?" selected":""}>${esc(l)}</option>`}).join("")}</select>`:`<input id="f_${f.k}" value="${esc(d[f.k])}" ${f.t=="num"?'inputmode="decimal"':f.t=="url"?'type="url"':""} placeholder="${esc(f.p||"")}">`;
 function form(title,fs,d,ok,x){
  let v=d.valor||0;
- dlg.innerHTML=`<form id="fm"><h2>${title}</h2><div class="grid">${fs.map(f=>f.h?`<h3 class="full">${f.h}</h3>`:`<label class="${f.w?"full":""}">${f.l}${fi(f,d)}</label>`).join("")}</div>${x?x.html:""}<h3>Valoración</h3><div id="fst"></div><p id="fe" class="nota"></p><div class="row"><button class="p">Guardar</button><button type="button" data-a="close">Cancelar</button></div></form>`;
- const ds=()=>$("fst").replaceChildren(starsDom(v,n=>{v=n;ds()}));ds();x&&x.init&&x.init();
- $("fm").onsubmit=e=>{e.preventDefault();const o={};fs.forEach(f=>{if(!f.h)o[f.k]=$("f_"+f.k).value.trim()});o.valor=v;
+ dlg.innerHTML=`<form id="fm"><h2>${title}</h2><div class="grid">${fs.map(f=>{const g=f.gr?` data-gr="${f.gr}"`:"";return f.h?`<h3 class="full"${g}>${f.h}</h3>`:f.t=="chk"?`<label class="full chk"><input type="checkbox" id="f_${f.k}"${d[f.k]?" checked":""}>${f.l}</label>`:`<label class="${f.w?"full":""}"${g}>${f.l}${fi(f,d)}</label>`}).join("")}</div>${x?x.html:""}<h3>Valoración</h3><div id="fst"></div><p id="fe" class="nota"></p><div class="row"><button class="p">Guardar</button><button type="button" data-a="close">Cancelar</button></div></form>`;
+ const ds=()=>$("fst").replaceChildren(starsDom(v,n=>{v=n;ds()}));ds();x&&x.init&&x.init();fs.filter(f=>f.t=="chk"&&f.ctl).forEach(f=>{const t=()=>document.querySelectorAll(`#fm [data-gr="${f.ctl}"]`).forEach(e=>e.hidden=!$("f_"+f.k).checked);$("f_"+f.k).onchange=t;t()});
+ $("fm").onsubmit=e=>{e.preventDefault();const o={};fs.forEach(f=>{if(!f.h)o[f.k]=f.t=="chk"?$("f_"+f.k).checked:$("f_"+f.k).value.trim()});o.valor=v;
   if(!o[fs.find(f=>!f.h).k]){$("fe").textContent="Ponle un nombre.";return}
   if(x&&x.get)Object.assign(o,x.get());ok(o);dlg.close()};
  dlg.showModal()}
-function commit(c,r,o,p){if(r)Object.assign(r,o);else D[c].push({id:uid(p),fecha:new Date().toISOString(),...o});if(save(c))toast("Guardado ✓");refresh()}
-const fM=r=>form(r?"Editar masa":"Nueva masa",[{k:"nombre",l:"Nombre",p:"Ej. Pizza en bandeja con biga"},{k:"cocinero",l:"Cocinero / fuente"},{k:"url",l:"Enlace",t:"url",p:"https://…"},{h:"Biga (g)"},{k:"bf",l:"Harina",t:"num"},{k:"bw",l:"Agua",t:"num"},{k:"bl",l:"Levadura",t:"num"},{h:"Masa final (g)"},{k:"ff",l:"Harina de refresco",t:"num"},{k:"fw",l:"Agua",t:"num"},{k:"fs",l:"Sal",t:"num"},{k:"fl",l:"Levadura",t:"num"},{k:"notas",l:"Notas (cómo salió, tiempos, temperatura…)",t:"area",w:1}],r||{},o=>commit("masas",r,o,"r"));
+function commit(c,r,o,p){if(r)Object.assign(r,o);else{D[c].push({id:uid(p),fecha:new Date().toISOString(),...o});if(c=="masas")bumpMasa(o.nombre)}if(save(c))toast("Guardado ✓");refresh()}
+const fM=r=>form(r?"Editar masa":"Nueva masa",[{k:"nombre",l:"Nombre",p:"Ej. Pizza en bandeja con biga"},{k:"cocinero",l:"Cocinero / fuente"},{k:"url",l:"Enlace",t:"url",p:"https://…"},{k:"biga",t:"chk",l:"Esta masa lleva biga",ctl:"b"},{h:"Biga (g)",gr:"b"},{k:"bf",l:"Harina",t:"num",gr:"b"},{k:"bw",l:"Agua",t:"num",gr:"b"},{k:"bl",l:"Levadura",t:"num",gr:"b"},{h:"Masa final (g)"},{k:"ff",l:"Harina de refresco",t:"num"},{k:"fw",l:"Agua",t:"num"},{k:"fs",l:"Sal",t:"num"},{k:"fl",l:"Levadura",t:"num"},{k:"notas",l:"Notas (cómo salió, tiempos, temperatura…)",t:"area",w:1}],{...(r||{nombre:nextMasa()}),biga:r?(r.biga===undefined?nv(r.bf)>0:!!r.biga):true},o=>{if(!o.biga)o.bf=o.bw=o.bl="";commit("masas",r,o,"r")});
 const CATS=["Harina","Queso","Salsa y tomate","Embutido y carne","Verdura","Pescado","Aceite y condimento","Otro"];
 const fI=r=>form(r?"Editar ingrediente":"Nuevo ingrediente",[{k:"nombre",l:"Nombre"},{k:"cat",l:"Categoría",t:"sel",o:CATS},{k:"marca",l:"Marca"},{k:"unidad",l:"Unidad",t:"sel",o:["g","ml","ud"]},{k:"cant",l:"Cantidad del envase",t:"num",p:"Ej. 1000"},{k:"precio",l:"Precio del envase (€)",t:"num"},{k:"lugar",l:"Lugar de compra",p:"Mercadona, Lidl, tienda…"},{k:"notas",l:"Notas",t:"area",w:1}],r||{unidad:"g"},o=>commit("ing",r,o,"i"));
 const fH=r=>form("Editar entrada",[{k:"nombre",l:"Nombre (opcional)"},{k:"notas",l:"Notas",t:"area",w:1}],r,o=>{if(!o.nombre)o.nombre="";commit("hist",r,o,"c")});
@@ -160,12 +172,12 @@ function balls(box,list,cb){
   const a=document.createElement("button");a.textContent="+ Añadir bolas de otro tamaño";a.onclick=()=>{list.push({n:"",p:""});draw()};box.appendChild(a)};
  draw()}
 function abrirM(r){
- const B={};PF.forEach(([k])=>B[k]=nv(r[k]));B.H=B.bf+B.ff;B.W=mW(r);let f=1;const m=met(r);
+ const B={};PF.forEach(([k])=>B[k]=nv(r[k]));B.H=B.bf+B.ff;B.W=mW(r);let f=1;const m=met(r),NB=!(B.bf>0),PL=PF.map(([k,l])=>[k,NB?({ff:"Harina",fw:"Agua",fs:"Sal",fl:"Levadura"}[k]||l):l]);
  dlg.innerHTML=`<h2>${esc(r.nombre||"Sin nombre")}</h2><div class="nota">${esc(r.cocinero||"")} ${r.valor?r.valor+"/5":""}</div><div>${linkHtml(r.url)}</div>${r.notas?`<p class="nt">${esc(r.notas)}</p>`:""}${mChips(m)}
- <h3>Proporciones (% sobre la harina total)</h3><table class="tabla">${B.H>0?PF.map(([k,l])=>`<tr><td>${l}</td><td>${fmt(B[k]/B.H*100,2)} %</td></tr>`).join(""):""}</table>
- <h3>Cantidades (g)</h3><div class="nota">Cambia cualquier dato y el resto se ajusta manteniendo las proporciones.</div><div class="grid" id="pG">${PF.concat([["H","Harina total"],["W","Peso total masa"]]).map(([k,l])=>`<label>${l}<input id="p_${k}" inputmode="decimal"></label>`).join("")}</div>
+ <h3>Proporciones (% sobre la harina total)</h3><table class="tabla">${B.H>0?PL.filter(([k])=>B[k]>0).map(([k,l])=>`<tr><td>${l}</td><td>${fmt(B[k]/B.H*100,2)} %</td></tr>`).join(""):""}</table>
+ <h3>Cantidades (g)</h3><div class="nota">Cambia cualquier dato y el resto se ajusta manteniendo las proporciones.</div><div class="grid" id="pG">${PL.filter(([k])=>B[k]>0).concat([["H","Harina total"],["W","Peso total masa"]]).map(([k,l])=>`<label>${l}<input id="p_${k}" inputmode="decimal"></label>`).join("")}</div>
  <h3>Ajustar por bolas</h3><div id="pB"></div><div class="row"><button class="p" data-a="close">Cerrar</button></div>`;
- const paint=s=>Object.keys(B).forEach(k=>{if(k!==s)$("p_"+k).value=r1(B[k]*f)});paint(null);
+ const paint=s=>Object.keys(B).forEach(k=>{const e=$("p_"+k);if(e&&k!==s)e.value=r1(B[k]*f)});paint(null);
  $("pG").oninput=e=>{const k=e.target.id.slice(2);if(B[k]>0){f=nv(e.target.value)/B[k];paint(k)}};
  balls($("pB"),[{n:"",p:""}],t=>{if(t>0&&B.W>0){f=t/B.W;paint(null)}});dlg.showModal()}
 
@@ -181,7 +193,8 @@ A.del=d=>{if(!confirm("¿Eliminar definitivamente?"))return;D[d.c]=D[d.c].filter
  if(d.c=="ing")D.piz.forEach(p=>p.ing=(p.ing||[]).filter(x=>x.iid!=d.id));
  if(d.c=="piz")D.plan=D.plan.filter(x=>x.pid!=d.id);
  Object.keys(K).forEach(save);toast("Eliminado");refresh()};
-A.dup=d=>{const x=D[d.c].find(y=>y.id==d.id);if(!x)return;D[d.c].push({...JSON.parse(JSON.stringify(x)),id:uid(d.c=="masas"?"r":"p"),fecha:new Date().toISOString(),nombre:(x.nombre||"")+" (copia)"});save(d.c);toast("Duplicada");refresh()};
+A.dup=d=>{const x=D[d.c].find(y=>y.id==d.id);if(!x)return;const nm=d.c=="masas"?nextMasa():(x.nombre||"")+" (copia)";D[d.c].push({...JSON.parse(JSON.stringify(x)),id:uid(d.c=="masas"?"r":"p"),fecha:new Date().toISOString(),nombre:nm});if(d.c=="masas")bumpMasa(nm);save(d.c);toast("Duplicada");refresh()};
+A.nota=d=>{const x=D[d.c].find(y=>y.id==d.id);if(!x)return;dlg.innerHTML=`<h2>${esc(x.nombre||"Nota")}</h2><p class="nt" style="color:var(--ink);font-size:.95rem">${esc(x.notas)}</p><div class="row"><button class="p" data-a="close">Cerrar</button></div>`;dlg.showModal()};
 A.abrirM=d=>abrirM(D.masas.find(x=>x.id==d.id));
 A.toPlan=d=>{const e=D.plan.find(x=>x.pid==d.id);if(e)e.n=nv(e.n)+1;else D.plan.push({pid:d.id,n:1});save("plan");toast("Añadida al planificador")};
 A.addPl=()=>{const v=$("pp").value;if(!v)return;if(!D.plan.find(x=>x.pid==v))D.plan.push({pid:v,n:1});save("plan");V.plan()};
@@ -189,9 +202,9 @@ A.delPl=d=>{D.plan=D.plan.filter(x=>x.pid!=d.pid);save("plan");V.plan()};
 A.clrPl=()=>{if(confirm("¿Vaciar el planificador?")){D.plan=[];save("plan");V.plan()}};
 A.copyPl=()=>{(navigator.clipboard?navigator.clipboard.writeText(lastList):Promise.reject()).then(()=>toast("Lista copiada ✓"),()=>toast("No se pudo copiar"))};
 A.loadH=d=>{const e=D.hist.find(x=>x.id==d.id);CS.p={...CDEF,...e.p};CS.useB=false;CS.nom=e.nombre||"";CS.not="";CS.val=0;go("calc")};
-A.toR=d=>{const e=D.hist.find(x=>x.id==d.id),n=prompt("Nombre de la receta de masa:",e.nombre||"");if(!n)return;
+A.toR=d=>{const e=D.hist.find(x=>x.id==d.id),n=prompt("Nombre de la receta de masa:",e.nombre||nextMasa());if(!n)return;
  const o={nombre:n,cocinero:"",url:"",notas:e.notas||"",valor:e.valor||0,id:uid("r"),fecha:new Date().toISOString()};const c=calcRes({...CDEF,...e.p});
- Object.keys(c).forEach(k=>o[k]=String(r1(Math.max(0,c[k]))));D.masas.push(o);save("masas");toast("Enviada al recetario de masas ✓")};
+ Object.keys(c).forEach(k=>o[k]=String(r1(Math.max(0,c[k]))));o.biga=({...CDEF,...e.p}).usaB!=="0";D.masas.push(o);bumpMasa(n);save("masas");toast("Enviada al recetario de masas ✓")};
 A.saveC=()=>{D.hist.push({id:uid("c"),fecha:new Date().toISOString(),p:{...CS.p},valor:CS.val,notas:CS.not,nombre:CS.nom});save("hist");CS.val=0;CS.not="";CS.nom="";V.calc();toast("Guardada en el historial de la calculadora ✓")};
 A.resetC=()=>{CS.p={...CDEF};CS.useB=false;CS.b=[{n:"",p:""}];CS.tot=0;V.calc()};
 A.exp=async()=>{const name="MiPizzaLab-respaldo-"+new Date().toISOString().slice(0,10)+".json",f=new File([JSON.stringify({app:"MiPizzaLab",v:1,version:VERSION,fecha:new Date().toISOString(),datos:D},null,1)],name,{type:"application/json"});
@@ -204,51 +217,56 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset.a=="pn"){con
 /* ---------- Listas con buscador y orden ---------- */
 function lv(c,o){
  let q="",s=Object.keys(o.sorts)[0],f="";
- main.innerHTML=`<div class="tb"><input id="q" type="search" placeholder="Buscar…" aria-label="Buscar">${o.cats?`<select id="fi" aria-label="Categoría"><option value="">Todas</option>${o.cats.map(x=>`<option>${x}</option>`).join("")}</select>`:""}<select id="so" aria-label="Ordenar">${Object.entries(o.sorts).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>${o.nonew?"":`<button class="p" data-a="edit" data-c="${c}">+ Nueva</button>`}</div><div id="L"></div>`;
+ main.innerHTML=`<div class="tb"><input id="q" type="search" placeholder="Buscar…" aria-label="Buscar">${o.cats?`<select id="fi" aria-label="Categoría"><option value="">Todas</option>${o.cats.map(x=>`<option>${x}</option>`).join("")}</select>`:""}<select id="so" aria-label="Ordenar">${Object.entries(o.sorts).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>${o.nonew?"":`<button class="p add" data-a="edit" data-c="${c}" title="Nueva" aria-label="Nueva">${SVGI('<path d="M12 5v14M5 12h14"/>')}</button>`}</div><div id="L"></div>`;
  fillCur=()=>{const a=D[c].filter(x=>(!q||o.hit(x).toLowerCase().includes(q))&&(!f||x.cat==f)).sort(o.sorts[s][1]);
   $("L").innerHTML=a.length?a.map(o.row).join(""):`<p class="vacio">${D[c].length?"Nada coincide con la búsqueda.":o.vacio}</p>`};
  $("q").oninput=e=>{q=e.target.value.toLowerCase();fillCur()};$("so").onchange=e=>{s=e.target.value;fillCur()};if(o.cats)$("fi").onchange=e=>{f=e.target.value;fillCur()};fillCur()}
-const btns=(c,id,extra="")=>`<div class="bt">${extra}<button data-a="edit" data-c="${c}" data-id="${id}">Editar</button><button data-a="dup" data-c="${c}" data-id="${id}">Duplicar</button><button class="d" data-a="del" data-c="${c}" data-id="${id}">Eliminar</button></div>`;
+const SVGI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={open:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',dup:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',del:'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',note:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',plan:'<path d="M4 6h12M4 12h8M4 18h8"/><path d="M18 14v6M15 17h6"/>',load:'<path d="M5 12h14M13 6l6 6-6 6"/>',send:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H19"/><path d="M12 7v6M9 10h6"/>'};
+const TT={open:"Abrir",edit:"Editar",dup:"Duplicar",del:"Eliminar",note:"Ver nota",plan:"Añadir al planificador",load:"Cargar en la calculadora",send:"Enviar al recetario"};
+const ic=(k,a,at,cls="")=>`<button class="ib ${cls}" data-a="${a}" ${at} title="${TT[k]}" aria-label="${TT[k]}">${SVGI(IC[k])}</button>`;
+const btns=(c,id,extra="")=>`<div class="acts">${extra}${ic("edit","edit",`data-c="${c}" data-id="${id}"`)}${ic("dup","dup",`data-c="${c}" data-id="${id}"`)}${ic("del","del",`data-c="${c}" data-id="${id}"`,"d")}</div>`;
+const noteBtn=(c,x)=>x.notas?ic("note","nota",`data-c="${c}" data-id="${x.id}"`,"n"):"";
+const mChipsS=m=>m?chips(["Hidr. "+fmt(m.hid)+" %",...(m.biga>0?["Biga "+fmt(m.biga)+" %"]:[])]):"";
 const byV=(a,b)=>(b.valor||0)-(a.valor||0),byN=(a,b)=>(a.nombre||"").localeCompare(b.nombre||""),byT=(a,b)=>tm(b)-tm(a);
 
 /* ---------- Vistas ---------- */
 const V={};
 V.ini=()=>{const top=(c,l)=>{const a=[...D[c]].filter(x=>x.valor).sort(byV).slice(0,3);return`<div class="card"><h2>${l}</h2>${a.length?a.map(x=>`<div class="h"><span>${esc(x.nombre||"Sin nombre")}</span><span class="nota">${x.valor}/5</span></div>`).join(""):'<p class="nota">Puntúa tus recetas para ver aquí las mejores.</p>'}</div>`};
  main.innerHTML=`<div class="stats">${[["calc","Calculadora",""],["masas","Masas",D.masas.length],["piz","Pizzas",D.piz.length],["ing","Ingredientes",D.ing.length]].map(([v,l,n])=>`<button data-a="go" data-v="${v}"><b>${n===""?"Nueva":n}</b>${l}</button>`).join("")}</div>${top("masas","Mejores masas")}${top("piz","Mejores pizzas")}`};
-V.masas=()=>lv("masas",{vacio:"Aún no tienes masas. Crea una con «+ Nueva» o envía una desde el historial de la calculadora.",hit:r=>[r.nombre,r.cocinero,r.notas].join(" "),
- sorts:{t:["Más recientes",byT],n:["Nombre",byN],v:["Mejor valoradas",byV],h:["Hidratación",(a,b)=>(met(b)?.hid||0)-(met(a)?.hid||0)]},
- row:r=>`<article class="it"><div class="itm"><b>${esc(r.nombre||"Sin nombre")}</b><small>${esc(r.cocinero||"")}${r.cocinero&&r.fecha?" · ":""}${fdate(r)}</small>${stars("masas",r.id,r.valor||0)}${mChips(met(r))}${r.notas?`<p class="nt">${esc(r.notas)}</p>`:""}</div>${btns("masas",r.id,`<button class="p" data-a="abrirM" data-id="${r.id}">Abrir</button>`)}</article>`});
+V.masas=()=>lv("masas",{vacio:"Aún no tienes masas. Crea una con «+» o envía una desde el historial de la calculadora.",hit:r=>[r.nombre,r.cocinero,r.notas].join(" "),
+ sorts:{t:["Recientes",byT],n:["Nombre",byN],v:["Valoración",byV],h:["Hidratación",(a,b)=>(met(b)?.hid||0)-(met(a)?.hid||0)]},
+ row:r=>`<article class="it"><div class="hd"><div class="itm"><b>${esc(r.nombre||"Sin nombre")}</b><small>${esc(r.cocinero||"")}${r.cocinero&&r.fecha?" · ":""}${fdate(r)}</small></div>${btns("masas",r.id,ic("open","abrirM",`data-id="${r.id}"`,"p"))}</div><div class="sr">${stars("masas",r.id,r.valor||0)}${noteBtn("masas",r)}</div>${mChipsS(met(r))}</article>`});
 V.ing=()=>lv("ing",{cats:CATS,vacio:"La librería está vacía. Añade ingredientes con precio y lugar de compra.",hit:i=>[i.nombre,i.marca,i.lugar,i.cat,i.notas].join(" "),
- sorts:{n:["Nombre",byN],v:["Mejor valoración",byV],l:["Lugar de compra",(a,b)=>(a.lugar||"").localeCompare(b.lugar||"")],p:["Más caros",(a,b)=>uc(b)*(b.unidad=="ud"?1:1000)-uc(a)*(a.unidad=="ud"?1:1000)]},
- row:i=>{const k=i.unidad=="ud"?["ud",1]:i.unidad=="ml"?["l",1000]:["kg",1000];return`<article class="it"><div class="itm"><b>${esc(i.nombre)}</b><small>${esc([i.cat,i.marca].filter(Boolean).join(" · "))}</small>${stars("ing",i.id,i.valor||0)}${chips([nv(i.cant)>0?fmt(nv(i.cant),2)+" "+i.unidad+" · "+eur(nv(i.precio)):"",uc(i)?eur(uc(i)*k[1])+" / "+k[0]:"",i.lugar?i.lugar:""].filter(Boolean))}${i.notas?`<p class="nt">${esc(i.notas)}</p>`:""}</div>${btns("ing",i.id)}</article>`}});
+ sorts:{n:["Nombre",byN],v:["Valoración",byV],l:["Lugar",(a,b)=>(a.lugar||"").localeCompare(b.lugar||"")],p:["Precio",(a,b)=>uc(b)*(b.unidad=="ud"?1:1000)-uc(a)*(a.unidad=="ud"?1:1000)]},
+ row:i=>{const k=i.unidad=="ud"?["ud",1]:i.unidad=="ml"?["l",1000]:["kg",1000];return`<article class="it"><div class="hd"><div class="itm"><b>${esc(i.nombre)}</b><small>${esc([i.cat,i.marca].filter(Boolean).join(" · "))}</small></div>${btns("ing",i.id)}</div><div class="sr">${stars("ing",i.id,i.valor||0)}${noteBtn("ing",i)}</div>${chips([nv(i.cant)>0?fmt(nv(i.cant),2)+" "+i.unidad+" · "+eur(nv(i.precio)):"",uc(i)?eur(uc(i)*k[1])+" / "+k[0]:"",i.lugar].filter(Boolean))}</article>`}});
 V.piz=()=>lv("piz",{vacio:"Aún no tienes pizzas. Crea una eligiendo masa e ingredientes de tu librería.",hit:p=>[p.nombre,p.notas,...(p.ing||[]).map(x=>ing(x.iid)?.nombre)].join(" "),
- sorts:{t:["Más recientes",byT],n:["Nombre",byN],v:["Mejor valoradas",byV],c:["Más baratas",(a,b)=>pcost(a)-pcost(b)]},
- row:p=>{const m=D.masas.find(x=>x.id==p.masaId);return`<article class="it"><div class="itm"><b>${esc(p.nombre)}</b><small>${m?"Masa: "+esc(m.nombre||"Sin nombre")+(nv(p.peso)?" · "+fmt(nv(p.peso),0)+" g":""):"Sin masa asignada"}</small>${stars("piz",p.id,p.valor||0)}${chips([...(p.ing||[]).map(x=>ing(x.iid)).filter(Boolean).map(i=>i.nombre),(p.ing||[]).length?"≈ "+eur(pcost(p))+" / pizza":""].filter(Boolean))}${p.notas?`<p class="nt">${esc(p.notas)}</p>`:""}</div>${btns("piz",p.id,`<button class="p" data-a="toPlan" data-id="${p.id}">Planificar</button>`)}</article>`}});
+ sorts:{t:["Recientes",byT],n:["Nombre",byN],v:["Valoración",byV],c:["Precio",(a,b)=>pcost(a)-pcost(b)]},
+ row:p=>{const m=D.masas.find(x=>x.id==p.masaId);return`<article class="it"><div class="hd"><div class="itm"><b>${esc(p.nombre)}</b><small>${m?"Masa: "+esc(m.nombre||"Sin nombre")+(nv(p.peso)?" · "+fmt(nv(p.peso),0)+" g":""):"Sin masa asignada"}</small></div>${btns("piz",p.id,ic("plan","toPlan",`data-id="${p.id}"`,"p"))}</div><div class="sr">${stars("piz",p.id,p.valor||0)}${noteBtn("piz",p)}</div>${chips([...(p.ing||[]).map(x=>ing(x.iid)).filter(Boolean).map(i=>i.nombre),(p.ing||[]).length?"≈ "+eur(pcost(p))+" / pizza":""].filter(Boolean))}</article>`}});
 V.hist=()=>lv("hist",{nonew:1,vacio:"Aún no has guardado nada. Ajusta una masa en la calculadora y pulsa «Guardar en historial».",hit:e=>[e.nombre,e.notas].join(" "),
- sorts:{t:["Más recientes",byT],v:["Mejor valoradas",byV]},
- row:e=>{const p={...CDEF,...e.p};return`<article class="it"><div class="itm"><b>${esc(e.nombre||"Masa de "+fmt(nv(p.H),0)+" g de harina")}</b><small>${fdate(e)} · ${fmt(nv(p.H),0)} g de harina</small>${stars("hist",e.id,e.valor||0)}${chips(["Hidr. "+p.hid+" %","Biga "+p.biga+" %","Hidr. biga "+p.bigaHid+" %","Lev. "+p.lev+" %","Sal "+p.sal+" %"])}${e.notas?`<p class="nt">${esc(e.notas)}</p>`:""}</div><div class="bt"><button data-a="loadH" data-id="${e.id}">Cargar</button><button class="p" data-a="toR" data-id="${e.id}">Al recetario</button><button data-a="edit" data-c="hist" data-id="${e.id}">Editar</button><button class="d" data-a="del" data-c="hist" data-id="${e.id}">Eliminar</button></div></article>`}});
-
+ sorts:{t:["Recientes",byT],v:["Valoración",byV]},
+ row:e=>{const p={...CDEF,...e.p};return`<article class="it"><div class="hd"><div class="itm"><b>${esc(e.nombre||"Masa de "+fmt(nv(p.H),0)+" g de harina")}</b><small>${fdate(e)} · ${fmt(nv(p.H),0)} g de harina</small></div><div class="acts">${ic("send","toR",`data-id="${e.id}"`,"p")}${ic("load","loadH",`data-id="${e.id}"`)}${ic("edit","edit",`data-c="hist" data-id="${e.id}"`)}${ic("del","del",`data-c="hist" data-id="${e.id}"`,"d")}</div></div><div class="sr">${stars("hist",e.id,e.valor||0)}${noteBtn("hist",e)}</div>${chips(["Hidr. "+p.hid+" %",...(p.usaB==="0"?[]:["Biga "+p.biga+" %"])])}</article>`}});
 const CS={p:{...CDEF},b:[{n:"",p:""}],tot:0,useB:false,val:0,nom:"",not:""};
 function paintC(){const v=k=>nv(CS.p[k]);
  if(CS.useB&&CS.tot>0){CS.p.H=String(r1(CS.tot/(1+(v("hid")+v("sal")+v("lev"))/100)));$("c_H").value=CS.p.H}
- const c=calcRes(CS.p),rows=[["Biga · harina",c.bf],["Biga · agua",c.bw]];if(c.bl>0)rows.push(["Biga · levadura",c.bl]);
- rows.push(["Masa final · harina de refresco",c.ff],["Masa final · agua",c.fw],["Masa final · sal",c.fs]);if(c.fl>0)rows.push(["Masa final · levadura",c.fl]);
+ const c=calcRes(CS.p),on=CS.p.usaB!=="0",rows=on?[["Biga · harina",c.bf],["Biga · agua",c.bw],...(c.bl>0?[["Biga · levadura",c.bl]]:[]),["Masa final · harina de refresco",c.ff],["Masa final · agua",c.fw],["Masa final · sal",c.fs]]:[["Harina",c.ff],["Agua",c.fw],["Sal",c.fs]];if(c.fl>0)rows.push([on?"Masa final · levadura":"Levadura",c.fl]);
  rows.push(["Peso total de la masa",c.bf+c.bw+c.bl+c.ff+c.fw+c.fs+c.fl]);
- $("cR").innerHTML=`<table class="tabla">${rows.map(f=>`<tr><td>${f[0]}</td><td>${fmt(Math.max(0,f[1]))} g</td></tr>`).join("")}</table>${c.fw<0?'<p class="nota" style="color:var(--acc)">La hidratación total es menor que la de la biga: sube la total o baja la de la biga.</p>':""}`}
+ $("cR").innerHTML=`<table class="tabla">${rows.map(f=>`<tr><td>${f[0]}</td><td>${fmt(Math.max(0,f[1]))} g</td></tr>`).join("")}</table>${on&&c.fw<0?'<p class="nota" style="color:var(--acc)">La hidratación total es menor que la de la biga: sube la total o baja la de la biga.</p>':""}`}
 V.calc=()=>{
- main.innerHTML=`<div class="card"><h2>Parámetros</h2><div class="grid">${CF.map(([k,l])=>`<label>${l}<input id="c_${k}" inputmode="decimal" value="${esc(CS.p[k])}"></label>`).join("")}</div><h3>Calcular por bolas</h3><div class="nota">Indica cuántas bolas y de qué peso: se rellena la harina total automáticamente.</div><div id="cB" style="margin-top:8px"></div></div>
+ main.innerHTML=`<div class="card"><h2>Parámetros</h2><label class="chk"><input type="checkbox" id="c_bg"${CS.p.usaB!=="0"?" checked":""}>Usar biga</label><div class="grid" style="margin-top:12px">${CF.map(([k,l])=>`<label${["biga","bigaHid","levB"].includes(k)?' data-gr="b"':""}>${l}<input id="c_${k}" inputmode="decimal" value="${esc(CS.p[k])}"></label>`).join("")}</div><h3>Calcular por bolas</h3><div class="nota">Indica cuántas bolas y de qué peso: se rellena la harina total automáticamente.</div><div id="cB" style="margin-top:8px"></div></div>
  <div class="card"><h2>Ingredientes</h2><div id="cR"></div><h3>Guardar en el historial</h3><label>Nombre (opcional)<input id="cn" value="${esc(CS.nom)}" placeholder="Ej. Biga 50 % prueba 2"></label><div id="cs" style="margin-top:6px"></div><label>Notas<textarea id="cnt" rows="3" placeholder="Cómo salió, tiempos, temperatura…">${esc(CS.not)}</textarea></label><div class="row"><button class="p" data-a="saveC">Guardar en historial de calculadora</button><button data-a="resetC">Restablecer</button></div></div>`;
  CF.forEach(([k])=>$("c_"+k).oninput=e=>{CS.p[k]=e.target.value;if(k=="H")CS.useB=false;paintC()});
+ const tg=()=>document.querySelectorAll('[data-gr="b"]').forEach(e=>e.hidden=CS.p.usaB==="0");$("c_bg").onchange=e=>{CS.p.usaB=e.target.checked?"1":"0";tg();paintC()};tg();
  balls($("cB"),CS.b,t=>{CS.tot=t;CS.useB=t>0;paintC()});
  $("cn").oninput=e=>CS.nom=e.target.value;$("cnt").oninput=e=>CS.not=e.target.value;
  const ds=()=>$("cs").replaceChildren(starsDom(CS.val,v=>{CS.val=v;ds()}));ds();paintC()};
 
 V.media=()=>{const ms=D.masas.map(met).filter(Boolean);
  if(!ms.length){main.innerHTML='<div class="card"><p class="vacio">Guarda al menos una masa con harina para ver tu masa media.</p></div>';return}
- const stat=k=>{const v=ms.map(m=>m[k]).filter(x=>x!==null).sort((a,b)=>a-b);if(!v.length)return null;const mid=Math.floor(v.length/2);return{mean:v.reduce((a,b)=>a+b,0)/v.length,med:v.length%2?v[mid]:(v[mid-1]+v[mid])/2,min:v[0],max:v[v.length-1]}};
+ const stat=k=>{const v=(["biga","ref","bigaHid"].includes(k)?ms.filter(m=>m.biga>0):ms).map(m=>m[k]).filter(x=>x!==null).sort((a,b)=>a-b);if(!v.length)return null;const mid=Math.floor(v.length/2);return{mean:v.reduce((a,b)=>a+b,0)/v.length,med:v.length%2?v[mid]:(v[mid-1]+v[mid])/2,min:v[0],max:v[v.length-1]}};
  const defs=[["hid","Hidratación masa final",1],["biga","Biga sobre harina total",1],["ref","Harina de refresco",1],["lev","Levadura sobre harina total",2],["sal","Sal sobre harina total",2],["bigaHid","Hidratación de la biga",1]],S={};defs.forEach(d=>S[d[0]]=stat(d[0]));
- const bF=S.biga.mean*10,bW=S.bigaHid?bF*S.bigaHid.mean/100:null;
- const filas=[["Biga · harina",bF],["Biga · agua",bW],["Masa final · harina de refresco",S.ref.mean*10],["Masa final · agua",bW!==null?S.hid.mean*10-bW:null],["Agua total",S.hid.mean*10],["Sal",S.sal.mean*10],["Levadura total",S.lev.mean*10]].filter(f=>f[1]!==null);
+ const B=S.biga,bF=B?B.mean*10:0,bW=B&&S.bigaHid?bF*S.bigaHid.mean/100:null;
+ const filas=[...(B?[["Biga · harina",bF],["Biga · agua",bW],["Masa final · harina de refresco",S.ref.mean*10],["Masa final · agua",bW!==null?S.hid.mean*10-bW:null]]:[]),["Agua total",S.hid.mean*10],["Sal",S.sal.mean*10],["Levadura total",S.lev.mean*10]].filter(f=>f[1]!==null);
  main.innerHTML=`<div class="card"><h2>Tus promedios</h2><div class="res">${defs.filter(d=>S[d[0]]).map(d=>{const s=S[d[0]];return`<div class="r"><b>${fmt(s.mean,d[2])} %</b><span>${d[1]} · mediana ${fmt(s.med,d[2])} · rango ${fmt(s.min,d[2])}–${fmt(s.max,d[2])}</span></div>`}).join("")}</div></div><div class="card"><h2>Tu masa típica por 1.000 g de harina total</h2><table class="tabla">${filas.map(f=>`<tr><td>${f[0]}</td><td>${fmt(f[1])} g</td></tr>`).join("")}</table><p class="nota">Calculada con ${ms.length} ${ms.length==1?"receta":"recetas"}. La mediana indica mejor el valor habitual si alguna receta se sale mucho.</p></div>`};
 
 let lastList="";
