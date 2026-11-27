@@ -1,2 +1,0 @@
-# MiPizzaLab
-App pizza
