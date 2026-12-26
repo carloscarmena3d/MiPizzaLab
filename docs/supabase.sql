@@ -75,3 +75,18 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public.pizza_photos_bytes() from public, anon, authenticated;
 grant execute on function public.pizza_photos_bytes() to service_role;
+
+-- Cuentas (migración cuentas_apps): qué clave secreta corresponde a cada usuario en cada app (la misma cuenta vale para varias).
+-- Solo entra la Edge Function "cuenta" (docs/edge/cuenta.ts) con la clave de servicio.
+create table public.cuentas_apps (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  app text not null check (app in ('pizza', 'gym')),
+  clave text not null,
+  anteriores text[] not null default '{}', -- claves sustituidas, por si hay que rescatar sus copias (migración cuentas_apps_anteriores)
+  creada timestamptz not null default now(),
+  primary key (user_id, app)
+);
+create index cuentas_apps_clave_idx on public.cuentas_apps (app, clave);
+alter table public.cuentas_apps enable row level security;
+revoke all on public.cuentas_apps from anon, authenticated;
+grant select, insert, update on public.cuentas_apps to service_role;
