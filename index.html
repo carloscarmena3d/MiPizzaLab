@@ -268,6 +268,12 @@ nav a{min-height:44px;font-size:1rem}nav a.on{box-shadow:none;background:var(--a
 .hc .cv{border-radius:16px}.hc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hst{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px}.hst .r{flex:1 0 auto;max-width:150px;padding:10px 12px;background:var(--card);border:1px solid var(--line)}.hst .r b{display:flex;align-items:center;gap:4px}.hst .r span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hst svg{width:18px;height:18px;color:var(--acc)}
 .cmp{padding:10px 14px}.cmp .hd{align-items:center}.cmp .acts{margin:0 -10px 0 -6px}.cmp .cv{width:44px;height:44px;border-radius:10px}.pre{text-align:right;flex:none;font-size:.88rem;line-height:1.3}.pre b{font-weight:600}.pre small{color:var(--mut);margin-left:4px}.pre .rt{display:flex;justify-content:flex-end}
+.rap{margin-top:14px}.rap .tabs{margin-bottom:12px}.rap .tabs button{min-height:44px;line-height:1.2}
+.rps{display:flex;align-items:center;justify-content:space-between;gap:10px}.rps .tbb{width:52px;height:52px;font-size:1.6rem}.rps b{font-size:2.3rem;line-height:1.1;font-weight:700;white-space:nowrap}.rps b small{font-size:1rem;font-weight:500}.rps.t b{font-size:1.5rem}
+.rap input[type=time]{font-size:1.7rem;font-weight:700;text-align:center;min-height:56px;margin:0}
+.rap .c{text-align:center;margin:8px 0 0}
+.rpb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0 4px}.rpb button{border:0;padding:0;border-radius:8px;height:112px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.85rem}.rpb i{display:block;width:100%;background:var(--line);border-radius:6px 6px 0 0}.rpb .on i{background:var(--acc)}.rpb .on b{color:var(--acc)}
+.rpy{background:var(--accb);color:#fff8ea;border-radius:16px;padding:14px;margin-top:14px;text-align:center}.rpy b{display:block;font-size:3rem;line-height:1.1;font-weight:700}
 .tabs{display:flex;gap:4px;background:var(--res);border-radius:14px;padding:4px;margin-bottom:14px}.tabs button{flex:1;border:0;padding:8px 4px;border-radius:10px;font-weight:600;color:var(--mut)}.tabs [aria-selected=true]{background:var(--card);color:var(--acc)}
 .esc label{display:grid;grid-template-columns:1fr auto 96px 12px;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:.95rem;color:var(--ink)}.esc label:first-child{border-top:0}.esc input{margin:0;text-align:right;font-weight:600}.esc small{color:var(--mut)}.esc i{font-style:normal;color:var(--mut)}.esc .tot span{font-weight:600}
 
@@ -320,7 +326,7 @@ if(v)e.remove();else{const c=matchMedia("(prefers-reduced-motion:reduce)").match
 
 <script>
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const VERSION="4.0.0";
+const VERSION="4.1.0";
 const $=i=>document.getElementById(i),main=$("main"),dlg=$("dlg");
 const nv=v=>{const x=parseFloat(String(v??"").replace(",","."));return isNaN(x)?0:x},r1=x=>Math.round(x*10)/10;
 const fmt=(v,d=1)=>v.toLocaleString("es-ES",{maximumFractionDigits:d}),eur=v=>v.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
@@ -703,7 +709,7 @@ const phKey=(L,lt,i)=>{const s=L.find(x=>{const r=stOf(x[0]);return r&&r[0]==lt&
 function fzList(b,k,L){const r=stOf(k);if(!r)return"";const lt=r[0],a=b.fz[lt]||[];
  const rows=a.map((ph,i)=>{const kk=phKey(L,lt,i);if(!kk)return"";const p=b.pasos[kk]||{},t=pasoT(b,kk);
   return`<div class="fzr2"><button type="button" class="fsw ${ph.k}" data-a="fzK" data-id="${b.id}" data-k="${kk}" data-v="${ph.k=="amb"?"frio":"amb"}" aria-label="${ph.k=="amb"?"Temperatura ambiente":"Frío"}"><span class="k">${SVGI(FI[ph.k])}</span></button><input id="ces_${kk}" data-a="fzh" data-k="${kk}" inputmode="decimal" value="${esc(p.est||"")}" placeholder="Horas" aria-label="Horas"><span class="u">h</span><button type="button" class="tk2${t?" on":""}" data-a="phOk" data-k="${kk}" aria-label="Hecho">${CHK()}</button><small class="nota">${t?fmtH(p.t):""}</small><button type="button" class="tbb d" data-a="fzDel" data-id="${b.id}" data-s="${lt}" data-i="${i}" aria-label="Quitar">×</button></div>`}).join("");
- const p0=b.pasos[k]||{},tp=nv(p0.temp),tH=a[0]&&a[0].k=="amb"&&nv(p0.est)>0&&tp>0&&tp!=20?`<p class="nota" style="margin:6px 0 0">Con ${fmt(tp,0)} °C ≈ ${fmtDur(nv(p0.est)*36e5*Math.pow(2,(20-tp)/8))} (horas pensadas para 20 °C)</p>`:"";
+ const p0=b.pasos[k]||{},tp=nv(p0.temp),tH=a[0]&&a[0].k=="amb"&&!b.rap&&nv(p0.est)>0&&tp>0&&tp!=20?`<p class="nota" style="margin:6px 0 0">Con ${fmt(tp,0)} °C ≈ ${fmtDur(nv(p0.est)*36e5*Math.pow(2,(20-tp)/8))} (horas pensadas para 20 °C)</p>`:"";
  return`<p class="nota" style="margin:12px 0 0">Fermentación</p>${rows}${tH}<button type="button" class="tbb" data-a="fzAdd" data-id="${b.id}" data-s="${lt}" aria-label="Añadir fermentación" style="margin-top:8px">+</button>`}
 function phaseUI(b,k,L){if(!stOf(k))return"";if(k=="m1"){const on=(b.fz.m||[]).length>0,p=b.pasos.m1||{};return`<label class="chk" style="margin-top:12px"><input type="checkbox" data-a="fzBulk" data-id="${b.id}"${on?" checked":""}>Fermentación en bloque</label>`+(on?fzList(b,k,L):`<label class="fze" style="margin-top:8px">Reposo (min)<input id="cesm_m1" data-a="rep" inputmode="decimal" value="${p.est?esc(String(Math.round(nv(p.est)*60))):""}"></label>`)}return fzList(b,k,L)}
 A.i_fzh=t=>{const b=cu(),k=t.dataset.k;(b.pasos[k]=b.pasos[k]||{}).est=t.value.trim();save("curso");paintQ()};
@@ -761,7 +767,7 @@ function cuResumen(b){const c=cuCalc(b),f=c.fin,L=[];
  L.push(`Masa final: harina ${fmt(f.ff)} g, agua ${fmt(f.fw)} g, sal ${fmt(f.fs)} g, levadura ${fmt(f.fl,2)} g`);
  cuSteps(b).forEach(s=>{const p=b.pasos[s[0]];if(p&&p.t)L.push(s[1]+": "+fmtT(p.t)+(p.temp?" · "+p.temp+" °C":"")+(p.nota?" ("+p.nota+")":""))});
  const fe=cuFerm(b);if(fe)L.push(fe);return L.join("\n")}
-function paintQ(){const b=cu();if(!b)return;const c=cuCalc(b),f=c.fin,e1=$("qbT"),e2=$("qmT"),e3=$("cuS");
+function paintQ(){const b=cu();if(!b)return;rapSync(b);rapPaint(b);const c=cuCalc(b),f=c.fin,e1=$("qbT"),e2=$("qmT"),e3=$("cuS");
  if(e1&&c.on){const vv={bf:f.bf,bw:f.bw,hyd:f.bf?f.bw/f.bf*100:0,bl:f.bl,blp:f.bf?f.bl/f.bf*100:0};e1.querySelectorAll("input").forEach(i=>{if(i!==document.activeElement)i.value=String(rr2(vv[i.dataset.k]))});const e6=$("qbP");if(e6)e6.textContent=fmt(f.bf+f.bw+f.bl)+" g"}
  if(e2){const bg=f.bf+f.bw+f.bl,vv={ff:f.ff,fw:f.fw,fs:f.fs,fl:f.fl};e2.querySelectorAll("input").forEach(i=>{if(i!==document.activeElement)i.value=String(rr2(Math.max(0,vv[i.dataset.k])))});const eb=$("qmB");if(eb)eb.textContent=fmt(bg)+" g";const ep=$("qmP");if(ep)ep.textContent=fmt(f.ff+f.fw+f.fs+f.fl+(c.on?bg:0))+" g";const en=$("qmN");if(en)en.innerHTML=yh(f.fl)+(c.on&&c.real?`<p class="nota">Harina total: ${fmt(c.H)} g (ajustada para mantener el ${fmt(nv(b.p.biga))} % de biga)</p>`:"")}
  if(e3){const st=cuSteps(b).some(s=>pasoT(b,s[0]));e3.innerHTML=st&&(b.fin||!cuGv(b))?cuStatus(b)+(cuFerm(b)?`<br><small class="nota">${cuFerm(b)}</small>`:""):""}const e4=$("cuG");if(e4)e4.innerHTML=cuGv(b)?`<div class="card">${cuGuia(b)}</div>`:"";const e5=$("cuEst");if(e5)e5.textContent=cuEstado(b)}
@@ -800,22 +806,57 @@ function cuStep(b,s,i,L){const k=s[0],p=b.pasos[k]||{},t=pasoT(b,k),nxt=L.slice(
  
  const mini=p.temp||p.nota||(p.fotos||[]).length,tick=`<button type="button" class="tk2 big${t?" on":""}" data-a="${t?"pasoClr":"pasoOk"}" data-id="${b.id}" data-k="${k}" aria-label="${t?"Quitar hora":"Hecho"}">${CHK()}</button>`;
  return`<div class="sp">${top}${info?`<p class="nota">${info}</p>`:""}${phaseUI(b,k,L)}<div class="dtr"><div class="g2"><label>Día<input type="date" id="cd_${k}" data-a="cdt" value="${dv}"></label><label>Hora<input type="time" id="ct_${k}" data-a="cdt" value="${tv}"></label></div>${tick}</div><button type="button" class="p" id="cdu_${k}" data-a="pasoSave" data-id="${b.id}" data-k="${k}" hidden style="margin-top:10px">Guardar cambios</button><details class="mini"${mini?" open":""}><summary>Temperatura, nota y fotos</summary><div style="margin-top:8px"><label>Temperatura (°C)<input id="ctp_${k}" inputmode="decimal" value="${esc(p.temp||"")}"></label></div><label style="margin-top:8px">Nota<textarea id="cn_${k}" rows="2">${esc(p.nota||"")}</textarea></label><div class="ths" id="cf_${k}" style="margin-top:8px"></div></details></div>`}
-const cuPF=(b,on)=>(on?[["hid","Hidratación (%)"],["biga","Biga s/ harina total (%)"],["bigaHid","Hidratación biga (%)"],["levB","Levadura biga (%)"],["levF","Levadura final (%)"],["sal","Sal (%)"]]:[["hid","Hidratación (%)"],["lev","Levadura (%)"],["sal","Sal (%)"]]).map(([k,l])=>`<label>${l}<input data-a="cup" data-k="${k}" inputmode="decimal" value="${esc(k=="levF"?(b.p.levF!==undefined?b.p.levF:levFo(b.p)):b.p[k])}"></label>`).join("")+(on&&nv(b.p.biga)<100?`<div class="seg" style="grid-column:1/-1"><span>Levadura final sobre</span><button type="button" data-a="cuLfb" data-v="t" class="${b.p.levFb=="b"?"":"on"}">Harina total</button><button type="button" data-a="cuLfb" data-v="b" class="${b.p.levFb=="b"?"on":""}">Harina de la biga</button></div>`:"");
+/* ---------- Masa rápida ----------
+   Masa sin biga con la levadura calculada según las horas hasta hornear y la temperatura de la cocina.
+   b.rap = m: "h" (dentro de h horas) o "c" (a una hora: clock y fin) · t: °C · u: horas con las que se calculó · man: tiempos cambiados a mano · ok: ya amasada.
+   % de levadura fresca sobre harina, ajustado a pizzaplan.app/en/room-temperature-fermentation (6-16 h, 18-24 °C); fuera de ahí es una estimación. */
+const RPH=[4,6,8,10,12,24],rapLim=(x,a,b)=>Math.min(b,Math.max(a,x)),rapPct=(h,t)=>.4*Math.pow(8/h,1.36)*Math.exp(-.19*(t-20)),rapG=x=>fmt(x,x<1?2:1);
+const rapFin=c=>{const[h,m]=c.split(":"),d=new Date();d.setHours(+h,+m,0,0);if(d<=Date.now())d.setDate(d.getDate()+1);return d.getTime()};
+const rapRaw=r=>r.m=="c"?(r.fin-Date.now())/36e5:r.h;
+function rapEst(b,h){const f=rapLim(h*.6,2,6),e=(k,v)=>(b.pasos[k]=b.pasos[k]||{}).est=String(rr2(v));e("m1",h-f);e("m3",f-.25);e("mt",.25)}
+function rapSync(b,force){const r=b.rap;if(!r||b.fin)return;const t0=pasoT(b,"m1");
+ if(t0){if(!r.ok){r.ok=true;if(!b.pasos.m1.temp)b.pasos.m1.temp=String(r.t);if(r.m=="c"&&!r.man&&!pasoT(b,"m3"))rapEst(b,Math.max(3,(r.fin-t0)/36e5));save("curso");cuAlarm()}return}
+ if(r.ok){r.ok=false;force=true}
+ if(r.m=="c"&&r.fin<=Date.now()){r.fin=rapFin(r.clock);force=true}
+ const h=rapLim(rapRaw(r),3,24);if(!force&&(r.m=="h"||r.man||Math.abs(h-r.u)<1/12))return;
+ r.u=h;b.p.lev=String(Math.round(rapPct(h,r.t)*1000)/1000);if(!r.man)rapEst(b,h);cuSync(b,"par");save("curso")}
+const rapHtml=b=>{const r=b.rap;if(!r)return"";if(pasoT(b,"m1")||b.fin)return`<div class="rap" id="cuRap"><div class="rpy" id="rpY"></div></div>`;
+ return`<div class="rap" id="cuRap"><h3>¿Cuándo la quieres lista para hornear?</h3><div class="tabs">${[["h","Dentro de unas horas"],["c","A una hora concreta"]].map(([k,l])=>`<button type="button" aria-selected="${r.m==k}" aria-pressed="${r.m==k}" data-a="rapM" data-v="${k}">${l}</button>`).join("")}</div>
+ ${r.m=="c"?`<input type="time" data-a="rapC" value="${esc(r.clock)}" aria-label="Hora a la que la quieres lista">`:`<div class="rps"><button type="button" class="tbb" data-a="rapH" data-v="-0.5" aria-label="Menos tiempo">−</button><b id="rpH"></b><button type="button" class="tbb" data-a="rapH" data-v="0.5" aria-label="Más tiempo">+</button></div>`}<p class="nota c" id="rpW"></p>
+ <div class="rpb" id="rpB">${RPH.map(h=>`<button type="button" data-a="rapB" data-v="${h}"><b></b><i></i><span>${h} h</span></button>`).join("")}</div><p class="nota" style="margin:0">Gramos de levadura fresca según las horas. Toca una para elegirla.</p>
+ <h3>Temperatura de la cocina</h3><div class="rps t"><button type="button" class="tbb" data-a="rapT" data-v="-1" aria-label="Menos temperatura">−</button><b id="rpT"></b><button type="button" class="tbb" data-a="rapT" data-v="1" aria-label="Más temperatura">+</button></div>
+ <div class="rpy" id="rpY" aria-live="polite"></div><p class="nota" id="rpN" style="margin:8px 0 0"></p>${r.man?'<div class="row"><button type="button" data-a="rapAuto">Volver a los tiempos propuestos</button></div>':""}</div>`};
+function rapPaint(b){const r=b.rap,y=$("rpY");if(!r||!y)return;const g=cuCalc(b).fin.fl;
+ y.innerHTML=`Levadura fresca<b>${rapG(g)} g</b>o ${rapG(g/YR)} g de levadura seca`;if(!$("rpB"))return;
+ const raw=rapRaw(r),h=rapLim(raw,3,24),w=nv(b.p.H)*(1+(nv(b.p.hid)+nv(b.p.sal)+nv(b.p.lev))/100),q=x=>{const p=rapPct(x,r.t);return w/(1+(nv(b.p.hid)+nv(b.p.sal)+p)/100)*p/100},mx=q(RPH[0])||1;
+ if($("rpH"))$("rpH").innerHTML=fmt(r.h)+" <small>horas</small>";$("rpT").textContent=r.t+" °C";
+ $("rpW").textContent=raw<2.98?"Faltan "+fmtDur(raw*36e5)+". Hacen falta al menos 3 horas, así que calculo para 3.":r.m=="c"?"Faltan "+fmtDur(raw*36e5):"Lista "+cuando(Date.now()+h*36e5);
+ $("rpB").querySelectorAll("button").forEach(e=>{const x=+e.dataset.v,on=r.m=="h"&&r.h==x;e.classList.toggle("on",on);e.setAttribute("aria-pressed",on);e.children[0].textContent=rapG(q(x));e.children[1].style.height=Math.max(3,q(x)/mx*62)+"px"});
+ $("rpN").textContent=[h<6||h>16||r.t<18||r.t>24?"Con estas horas o esta temperatura la cantidad es una estimación.":"",r.man?"Has cambiado los tiempos a mano: la levadura sigue calculada para "+fmtDur(h*36e5)+" sin nevera.":""].filter(Boolean).join(" ")}
+const rapSet=(f,re)=>{const b=cu();if(!b||!b.rap)return;f(b.rap,b);delete b.rm;rapSync(b,true);re?cuR():paintQ()};
+A.rapM=d=>rapSet(r=>{r.m=d.v;if(d.v=="c")r.fin=rapFin(r.clock)},true);
+A.rapH=d=>rapSet(r=>{r.h=rapLim(r.h+ +d.v,3,24)});
+A.rapB=d=>rapSet(r=>{r.h=+d.v;r.m="h"},cu().rap.m=="c");
+A.rapT=d=>rapSet(r=>{r.t=rapLim(r.t+ +d.v,16,30)});
+A.i_rapC=t=>{if(t.value)rapSet(r=>{r.clock=t.value;r.fin=rapFin(t.value)})};
+A.rapAuto=()=>rapSet((r,b)=>{r.man=false;b.fz=cuFzDef();["zm","zf"].forEach(z=>Object.keys(b.pasos).forEach(k=>{if(k.startsWith(z))delete b.pasos[k]}))},true);
+["fzK","fzAdd","fzDel","i_fzh","i_fzBulk","i_rep"].forEach(k=>{const f=A[k];A[k]=(...a)=>{const b=cu();if(b&&b.rap)b.rap.man=true;return f(...a)}});
+const cuPF=(b,on)=>(on?[["hid","Hidratación (%)"],["biga","Biga s/ harina total (%)"],["bigaHid","Hidratación biga (%)"],["levB","Levadura biga (%)"],["levF","Levadura final (%)"],["sal","Sal (%)"]]:[["hid","Hidratación (%)"],...(b.rap?[]:[["lev","Levadura (%)"]]),["sal","Sal (%)"]]).map(([k,l])=>`<label>${l}<input data-a="cup" data-k="${k}" inputmode="decimal" value="${esc(k=="levF"?(b.p.levF!==undefined?b.p.levF:levFo(b.p)):b.p[k])}"></label>`).join("")+(on&&nv(b.p.biga)<100?`<div class="seg" style="grid-column:1/-1"><span>Levadura final sobre</span><button type="button" data-a="cuLfb" data-v="t" class="${b.p.levFb=="b"?"":"on"}">Harina total</button><button type="button" data-a="cuLfb" data-v="b" class="${b.p.levFb=="b"?"on":""}">Harina de la biga</button></div>`:"");
 const cuDueG=b=>{const x=cuNx(b);return x&&x.pl<=Date.now()?cuGrp(x.k):""};
 const cuFalta=b=>{const x=cuNx(b);return x&&x.pl>Date.now()?cuAcc(b,x.s)+" "+cuando(x.pl):""};
 const cuPrg=(b,L)=>{const dg=cuDueG(b);return`<div class="prg">${[["biga","Biga"],["masa","Masa"],["bolas","Bolas"],["montaje","Montaje"],["horno","Horno"]].filter(([g])=>L.some(s=>cuGrp(s[0])==g)).map(([g,l])=>{const ss=L.filter(s=>cuGrp(s[0])==g),m=pasoT(b,ss[0][0]),all=ss.every(s=>pasoT(b,s[0]));return`<button type="button" class="${all?"ok":m?"en":""}${dg==g?" toca":""}" data-a="cuGo" data-g="${g}"><i>${all?CHK():""}</i>${l}</button>`}).join("")}</div>`};
 A.cuGo=d=>{const e=$("cug_"+d.g);if(e){e.open=true;e.scrollIntoView({behavior:"smooth",block:"start"})}};
 function cuView(b){
  if(b.conf===undefined){b.conf=true;b.n=b.n||"4";b.peso=b.peso||String(r1(nv(b.p.H)*(1+(nv(b.p.hid)+nv(b.p.sal)+nv(b.p.lev))/100)/4));save("curso")}
- const L=cuSteps(b),on=b.p.usaB!=="0",sel=b.src||b.rid||"",open=CU.open===undefined?!L.some(s=>pasoT(b,s[0])):CU.open;
+ rapSync(b);const L=cuSteps(b),on=b.p.usaB!=="0",sel=b.src||b.rid||"",open=CU.open===undefined?!L.some(s=>pasoT(b,s[0])):CU.open;
  const grp=g=>{const ss=L.filter(s=>cuGrp(s[0])==g);if(!ss.length)return"";const d=ss.filter(s=>pasoT(b,s[0])||(b.pasos[s[0]]||{}).sk).length;
   return`<details class="g" id="cug_${g}"${CU.ui.g[g]?" open":""}><summary><span>${{biga:"Biga",masa:"Masa final",bolas:"Boleado",montaje:"Estirado y montaje",horno:"Horneado"}[g]}</span><span class="sv">${pasoT(b,ss[0][0])?fmtH(b.pasos[ss[0][0]].t):""}</span></summary>${cuStep(b,ss[0],L.indexOf(ss[0]),L)}${GX[g]?GX[g](b):""}</details>`};
  const delB=ic("del","cuDel",`data-id="${b.id}"`,"d"),CB=["biga","bigaHid","levB"];
  main.innerHTML=`<div class="row" style="margin:0 0 12px"><button class="tbb" data-a="cuBack" aria-label="Volver">${SVGI('<path d="M15 5l-7 7 7 7"/>')}</button></div>
  <div class="card"><div class="hh"><h2 style="margin:0;cursor:pointer" data-a="cuName" data-id="${b.id}">${esc(b.nombre)}</h2><span class="est" id="cuEst">${esc(cuEstado(b))}</span></div>
- <div class="g2" style="margin-top:12px"><label>Masa<select data-a="cusrc"><option value="">— Elige —</option><option value="calc"${sel=="calc"?" selected":""}>Propia</option>${D.masas.map(m=>`<option value="${m.id}"${sel==m.id?" selected":""}>${esc(m.nombre||"Sin nombre")}</option>`).join("")}</select></label><label>Tipo<select data-a="cutipo">${TIPOS.map(t=>`<option${(b.tipo||TIPOS[0])==t?" selected":""}>${esc(t)}</option>`).join("")}</select></label></div>
- ${b.conf?`<div id="cuS" class="cuS"></div>
- <details id="cuPar" class="dd"${CU.open?" open":""}><summary>Parámetros de la masa</summary><div><label class="chk"><input type="checkbox" data-a="cup" data-k="usaB"${on?" checked":""}>Usar biga</label><div class="g2" style="margin-top:8px">${cuPF(b,on)}</div></div></details>
+ <div class="g2" style="margin-top:12px"><label>Masa<select data-a="cusrc"><option value="">— Elige —</option><option value="rap"${sel=="rap"?" selected":""}>Masa rápida (sin biga)</option><option value="calc"${sel=="calc"?" selected":""}>Propia</option>${D.masas.map(m=>`<option value="${m.id}"${sel==m.id?" selected":""}>${esc(m.nombre||"Sin nombre")}</option>`).join("")}</select></label><label>Tipo<select data-a="cutipo">${TIPOS.map(t=>`<option${(b.tipo||TIPOS[0])==t?" selected":""}>${esc(t)}</option>`).join("")}</select></label></div>
+ ${b.conf?`${rapHtml(b)}<div id="cuS" class="cuS"></div>
+ <details id="cuPar" class="dd"${CU.open?" open":""}><summary>Parámetros de la masa</summary><div>${b.rap?"":`<label class="chk"><input type="checkbox" data-a="cup" data-k="usaB"${on?" checked":""}>Usar biga</label>`}<div class="g2" style="margin-top:8px">${cuPF(b,on)}</div></div></details>
  <details id="cuQ" class="dd"${CU.q?" open":""}><summary>Cantidad</summary><div><div class="qh"><span>Bolas</span><span></span><span>Peso por bola (g)</span><span></span><span></span></div><div class="qr"><input id="cu_n" data-a="cub" data-k="n" inputmode="decimal" value="${esc(b.n)}" aria-label="Bolas"><span>×</span><input id="cu_peso" data-a="cub" data-k="peso" inputmode="decimal" value="${esc(b.peso)}" aria-label="Peso por bola (g)"><span>g</span><span></span></div>${(b.xb||[]).map((x,i)=>`<div class="qr"><input data-a="cux" data-i="${i}" data-k="n" inputmode="decimal" value="${esc(x.n)}" aria-label="Bolas"><span>×</span><input data-a="cux" data-i="${i}" data-k="p" inputmode="decimal" value="${esc(x.p)}" aria-label="Peso (g)"><span>g</span><button type="button" class="tbb d" data-a="cuXd" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}<div class="row"><button type="button" class="tbb" data-a="cuXa" aria-label="Añadir bolas">+</button></div><div class="g2" style="margin-top:10px"><label>Harina total (g)<input id="cu_H" data-a="cub" data-k="H" inputmode="decimal" value="${esc(b.p.H)}"></label></div></div></details>`:'<p class="nota" style="margin-top:12px">Elige la masa.</p>'}</div>
  ${b.conf?`<div id="cuG"></div>`+cuPrg(b,L)+grp("biga")+grp("masa")+grp("bolas")+grp("montaje")+grp("horno")+cuConc(b)+`<div class="card"><button class="p" style="width:100%" data-a="cuFin" data-id="${b.id}">¡Pizza hecha!</button></div>`:""}`;
  CU.pk={};if(b.conf)cuSteps(b).forEach(s=>{const e=$("cf_"+s[0]);if(e)CU.pk[s[0]]=picker(e,(b.pasos[s[0]]||{}).fotos||[])});CU.pc=$("cc_f")?picker($("cc_f"),[]):null;CU.pcs={};(b.piz||[]).forEach(id=>{const e=$("cc_f_"+id);if(e)CU.pcs[id]=picker(e,[])});paintQ();clearInterval(cuTimer);cuTimer=setInterval(()=>{if(cur!="curso"||!$("cuS")){clearInterval(cuTimer);return}paintQ()},30000)}
@@ -875,7 +916,10 @@ A.pasoSave=async d=>{const b=cu(d.id),k=d.k,dd=$("cd_"+k).value,tt=$("ct_"+k).va
 A.pasoClr=d=>{const b=cu(d.id);if(b.pasos[d.k])b.pasos[d.k].t=null;save("curso");cuR()};
 A.pasoSkip=d=>{const b=cu(d.id),p=b.pasos[d.k]=b.pasos[d.k]||{};p.sk=!p.sk;if(p.sk)p.t=null;save("curso");cuNext(b,d.k);cuR()};
 
-A.i_cusrc=t=>{const b=cu(),v=t.value;if(!b||!v)return;const r=v=="calc"?null:D.masas.find(m=>m.id==v);
+A.i_cusrc=t=>{const b=cu(),v=t.value;if(!b||!v)return;const r=v=="calc"||v=="rap"?null:D.masas.find(m=>m.id==v),st=cuSteps(b).some(s=>pasoT(b,s[0]));
+ if(!st&&(b.rap||v=="rap")){b.pasos={};b.fz=cuFzDef();delete b.rep}
+ if(v=="rap"){const u=D.curso.filter(x=>x.rap&&x.id!=b.id).pop(),q=u?u.rap:{};b.rap={m:q.m||"h",h:q.h||7,clock:q.clock||"21:00",t:q.t||21};b.rap.fin=rapFin(b.rap.clock);b.src=v;b.rid="";delete b.rm;b.rb={bf:"",hyd:"",bl:""};b.p={...CDEF,usaB:"0",...(u?{hid:u.p.hid,sal:u.p.sal}:{})};b.n=b.n||"4";b.peso=b.peso||"250";const f1=b.conf!==true;b.conf=true;CU.open=false;rapSync(b,true);cuSync(b,"par");save("curso");if(f1)cuDefaults(b);cuR();return}
+ delete b.rap;
  b.src=v;b.rid=r?r.id:"";b.p=r?pFromR(r):{...CDEF,...CS.p};b.n=b.n||"4";b.peso=b.peso||"250";cuSync(b,"par");
  if(b.nameAuto!==false)b.nombre="Pizza · "+new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"});
  const first=b.conf!==true;b.conf=true;save("curso");if(first)cuDefaults(b);cuR()};
@@ -893,8 +937,8 @@ document.addEventListener("input",e=>{const t=e.target,a=t.dataset&&t.dataset.a;
 document.addEventListener("toggle",e=>{const t=e.target,id=t.id||"";if(id=="cuPar")CU.open=t.open;else if(id=="cuQ")CU.q=t.open;else if(id.startsWith("cug_"))CU.ui.g[id.slice(4)]=t.open;else if(id.startsWith("cus_"))CU.ui.s[id.slice(4)]=t.open},true);
 A.cuFin=async d=>{const b=cu(d.id);if(!b)return;if(!b.conf){toast("Primero elige una masa");return}if(!confirm("¿Pizza hecha? Se guardará en el historial"))return;
  let rid=b.rid;const c=cuCalc(b),f=c.fin;
- if(!rid||!D.masas.find(m=>m.id==rid)){const n=prompt("Nombre para guardar esta masa en el recetario:",nextMasa());if(!n)return;
-  const o={id:uid("r"),fecha:new Date().toISOString(),nombre:n,cocinero:"",url:"",notas:"",valor:0,biga:c.on,bf:c.on?String(r1(Math.max(0,f.bf))):"0",bw:c.on?String(r1(Math.max(0,f.bw))):"0",bl:c.on?String(r1(Math.max(0,f.bl))):"0",ff:String(r1(Math.max(0,f.ff))),fw:String(r1(Math.max(0,f.fw))),fs:String(r1(Math.max(0,f.fs))),fl:String(r1(Math.max(0,f.fl)))};
+ if(!rid||!D.masas.find(m=>m.id==rid)){const n=prompt("Nombre para guardar esta masa en el recetario:",b.rap?"Masa rápida "+fmt(b.rap.u)+" h":nextMasa());if(!n)return;
+  const o={id:uid("r"),fecha:new Date().toISOString(),nombre:n,cocinero:"",url:"",notas:"",valor:0,biga:c.on,bf:c.on?String(r1(Math.max(0,f.bf))):"0",bw:c.on?String(r1(Math.max(0,f.bw))):"0",bl:c.on?String(r1(Math.max(0,f.bl))):"0",ff:String(r1(Math.max(0,f.ff))),fw:String(r1(Math.max(0,f.fw))),fs:String(r1(Math.max(0,f.fs))),fl:String(rr2(Math.max(0,f.fl)))};
   D.masas.push(o);bumpMasa(n);save("masas");rid=o.id}
  b.rid=rid;b.fin=new Date().toISOString();save("curso");
  const W=f.ff+f.fw+f.fs+f.fl+(c.on?f.bf+f.bw+f.bl:0);

@@ -1,4 +1,4 @@
-const VERSION="4.0.0";
+const VERSION="4.1.0";
 const CACHE="mipizzalab-"+VERSION;
 const ASSETS=["./","index.html","manifest.webmanifest","caprasimo.woff2","icon-pizza-192.png","icon-pizza-512.png","icon-pizza-maskable-512.png","icon-pizza-180.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
