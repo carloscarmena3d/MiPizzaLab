@@ -82,10 +82,11 @@ create table public.cuentas_apps (
   user_id uuid not null references auth.users (id) on delete cascade,
   app text not null check (app in ('pizza', 'gym')),
   clave text not null,
+  anteriores text[] not null default '{}', -- claves sustituidas, por si hay que rescatar sus copias (migración cuentas_apps_anteriores)
   creada timestamptz not null default now(),
   primary key (user_id, app)
 );
 create index cuentas_apps_clave_idx on public.cuentas_apps (app, clave);
 alter table public.cuentas_apps enable row level security;
 revoke all on public.cuentas_apps from anon, authenticated;
-grant select, insert on public.cuentas_apps to service_role;
+grant select, insert, update on public.cuentas_apps to service_role;

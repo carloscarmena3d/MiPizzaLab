@@ -3,6 +3,7 @@
 // Se despliega con verify_jwt = false: cada operación comprueba por su cuenta quién llama.
 //   crear  {email, password}         crea el usuario ya confirmado (sin correo de confirmación)
 //   entrar Bearer + x-sync-key       devuelve la clave de la cuenta; si aún no tiene, guarda la de este dispositivo
+//          &ver=1 no guarda nada (clave null si no tiene); &cambiar=1 pone la de este dispositivo y conserva la anterior
 //   clave  x-sync-key + {password}   cambia la contraseña desde un dispositivo que ya tiene la clave
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const SRK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -17,8 +18,8 @@ const json = (o: unknown, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const js = { apikey: SRK, Authorization: 'Bearer ' + SRK, 'Content-Type': 'application/json' };
 
-async function clavesDe(filtro: string): Promise<{ user_id: string; clave: string }[]> {
-  const r = await fetch(`${URL_}/rest/v1/cuentas_apps?select=user_id,clave&${filtro}`, { headers: js });
+async function clavesDe(filtro: string): Promise<{ user_id: string; clave: string; anteriores: string[] }[]> {
+  const r = await fetch(`${URL_}/rest/v1/cuentas_apps?select=user_id,clave,anteriores&${filtro}`, { headers: js });
   if (!r.ok) throw new Error('tabla');
   return await r.json();
 }
@@ -62,12 +63,24 @@ Deno.serve(async (req) => {
       if (!w.ok) return json({ error: 'sesion' }, 401);
       const id = (await w.json()).id;
       if (!/^[0-9a-f-]{36}$/.test(id || '')) return json({ error: 'sesion' }, 401);
+      const mia = `user_id=eq.${id}&app=eq.${app}`;
+      if (u.searchParams.get('ver') === '1') return json({ clave: (await clavesDe(mia))[0]?.clave ?? null });
+      if (u.searchParams.get('cambiar') === '1') {
+        const v = (await clavesDe(mia))[0];
+        if (v && v.clave !== key) {
+          const c = await fetch(`${URL_}/rest/v1/cuentas_apps?${mia}&clave=eq.${v.clave}`, {
+            method: 'PATCH', headers: { ...js, Prefer: 'return=minimal' },
+            body: JSON.stringify({ clave: key, anteriores: [...v.anteriores, v.clave] }),
+          });
+          if (!c.ok) return json({ error: 'interno' }, 502);
+        }
+      }
       const i = await fetch(`${URL_}/rest/v1/cuentas_apps?on_conflict=user_id,app`, {
         method: 'POST', headers: { ...js, Prefer: 'resolution=ignore-duplicates,return=minimal' },
         body: JSON.stringify({ user_id: id, app, clave: key }),
       });
       if (!i.ok) return json({ error: 'interno' }, 502);
-      return json({ clave: (await clavesDe(`user_id=eq.${id}&app=eq.${app}`))[0].clave });
+      return json({ clave: (await clavesDe(mia))[0].clave });
     }
 
     if (op === 'clave') {
