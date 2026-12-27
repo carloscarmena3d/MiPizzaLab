@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3e6cb",
-  "theme_color": "#f3e6cb",
+  "theme_color": "#fdf6e6",
   "icons": [
     {"src": "icon-pizza-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icon-pizza-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
