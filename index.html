@@ -317,9 +317,9 @@ const q=x=>[...e.querySelectorAll(x)],lim=x=>x<0?0:x>1?1:x,tr=(t,a,d)=>lim((t-a)
   return r=>{let s="";P.forEach(([a,l],i)=>{const k=Math.max(0,r(a,l));s+=(i?i%3==1?"C":" ":"M")+(cx+Math.cos(a)*k).toFixed(2)+" "+(cy+Math.sin(a)*k).toFixed(2)});el.setAttribute("d",s+"z")}},
  onda=(a,t)=>Math.sin(2*a+t*3.2)*.6+Math.sin(3*a-t*2.6)*.4,
  lg=q(".lg")[0],mE=q("path.lc")[0],tE=q(".lt")[0],masa=forma(mE,50,50),tom=forma(tE,50,50),moz=q(".lm").map(x=>forma(x)),mo=q("g.lc circle").map(c=>[c,+c.getAttribute("r")]),al=q(".ll").map(x=>[x.parentNode,x.parentNode.getAttribute("transform")]),le=q(".sn2 span"),
- pinta=t=>{const na=out(tr(t,0,.5)),es=io(tr(t,.3,1.05)),h=io(tr(t,1.75,1)),bl=(1-io(tr(t,.7,1.5)))*.075,bu=Math.sin(Math.PI*h)*.035;
+ pinta=t=>{const na=out(tr(t,0,.5)),es=io(tr(t,.3,1.05)),h=io(tr(t,1.7,1.05)),g=1-Math.pow(1-tr(t,1.75,.95),1.8),bl=(1-io(tr(t,.7,1.5)))*.075;
   lg.setAttribute("transform","rotate("+(-70*Math.pow(1-lim(t/3.1),2.4)).toFixed(2)+" 50 50)");
-  masa((a,l)=>(mix(10*na,35,es)*(1-h)+l*h)*(1+onda(a,t)*bl+Math.sin(5*a+1+t)*bu));mE.setAttribute("fill",h<.4?col([255,250,240],[245,212,150],h/.4):col([245,212,150],[220,176,106],(h-.4)/.6));
+  masa((a,l)=>mix(10*na,mix(36.6,l*.955,.55)*(1-h)+l*h,es)*(1+onda(a,t)*bl));mE.setAttribute("fill",g<.3?col([255,250,240],[253,222,138],g/.3):col([253,222,138],[220,176,106],(g-.3)/.7));
   const s=io(tr(t,.85,.95));tom((a,l)=>l*s*(1+onda(a+1,t)*.16*(1-s)));tE.setAttribute("fill",col([200,72,50],[166,63,47],h));
   moz.forEach((m,i)=>{const k=io(tr(t,1.2+i*.09,.65));m((a,l)=>l*k*(1+onda(a+i,t*1.3)*(.14*(1-k)+.05*Math.sin(Math.PI*h))))});
   mo.forEach(([c,r],i)=>c.setAttribute("r",(r*io(tr(t,2.1+i*.05,.5))).toFixed(3)));
