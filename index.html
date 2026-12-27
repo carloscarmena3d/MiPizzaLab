@@ -1062,7 +1062,7 @@ function cuView(b){
  const grp=g=>{const ss=L.filter(s=>cuGrp(s[0])==g);if(!ss.length)return"";const d=ss.filter(s=>pasoT(b,s[0])||(b.pasos[s[0]]||{}).sk).length;
   return`<details class="g" id="cug_${g}"${CU.ui.g[g]?" open":""}><summary><span>${{biga:"Biga",masa:on?"Masa final":"Masa",bolas:"Bolas",montaje:"Estirado y montaje",horno:"Horneado"}[g]}</span><span class="sv">${pasoT(b,ss[0][0])?fmtH(b.pasos[ss[0][0]].t):""}</span></summary>${cuStep(b,ss[0])}${GX[g]?GX[g](b):""}</details>`};
  const delB=ic("del","cuDel",`data-id="${b.id}"`,"d"),CB=["biga","bigaHid","levB"];
- main.innerHTML=`<div class="row" style="margin:0 0 12px"><button class="tbb" data-a="cuBack" aria-label="Volver">${SVGI('<path d="M15 5l-7 7 7 7"/>')}</button></div>
+ main.innerHTML=`${LS.get("pizza-flecha")?`<div class="row" style="margin:0 0 12px"><button class="tbb" data-a="cuBack" aria-label="Volver">${SVGI('<path d="M15 5l-7 7 7 7"/>')}</button></div>`:""}
  <div class="card"><div class="hh"><h2 style="margin:0;cursor:pointer" data-a="cuName" data-id="${b.id}">${esc(b.nombre)}</h2><span class="est" id="cuEst">${esc(cuEstado(b))}</span></div>
  <div class="g2" style="margin-top:12px"><label>Masa<select data-a="cusrc"><option value="">— Elige —</option><option value="rap"${sel=="rap"?" selected":""}>Masa rápida (sin biga)</option><option value="calc"${sel=="calc"?" selected":""}>Propia</option>${D.masas.map(m=>`<option value="${m.id}"${sel==m.id?" selected":""}>${esc(m.nombre||"Sin nombre")}</option>`).join("")}</select></label><label>Tipo<select data-a="cutipo">${TIPOS.map(t=>`<option${(b.tipo||TIPOS[0])==t?" selected":""}>${esc(t)}</option>`).join("")}</select></label></div>
  ${b.conf?`${rapHtml(b)}${repInfo(b)}
@@ -1150,8 +1150,11 @@ const cuNew=()=>{D.curso=D.curso.filter(x=>x.conf!==false||Object.keys(x.pasos||
 function cuSync(b,k){const f=1+(nv(b.p.hid)+nv(b.p.sal)+nv(b.p.lev))/100,n=nv(b.n),pe=nv(b.peso);
  const xw=(b.xb||[]).reduce((s,x)=>s+nv(x.n)*nv(x.p),0);if(k=="H"){if(n>0)b.peso=String(r1(Math.max(0,(nv(b.p.H)*f-xw)/n)))}else if(n*pe+xw>0)b.p.H=String(r1((n*pe+xw)/f));
  if(k!="H"&&$("cu_H"))$("cu_H").value=b.p.H;if(k!="peso"&&$("cu_peso"))$("cu_peso").value=b.peso;if(k!="n"&&$("cu_n"))$("cu_n").value=b.n}
-A.cuOpen=d=>{CU.id=d.id;CU.open=undefined;const b=cu();if(b&&b.conf!==false){if(!b.fin&&b.rid){if(Object.keys(b.pasos).length)repResto(b);else{const h=repHor(b);if(h){repPon(b,h);save("curso")}}}cuDefaults(b)}V.curso();scrollTo(0,0)};
-A.cuBack=()=>{const b=cu();if(b&&b.conf===false&&!Object.keys(b.pasos).length){D.curso=D.curso.filter(x=>x.id!=b.id);save("curso")}CU.id=null;go("ini")};
+A.cuOpen=d=>{CU.id=d.id;CU.open=undefined;const b=cu();if(b&&b.conf!==false){if(!b.fin&&b.rid){if(Object.keys(b.pasos).length)repResto(b);else{const h=repHor(b);if(h){repPon(b,h);save("curso")}}}cuDefaults(b)}/* con su propia dirección, el gesto de volver lleva a la pantalla anterior y no cierra la app */if(location.hash!="#curso")location.hash="curso";V.curso();scrollTo(0,0)};
+/* Al salir de una preparación, con la flecha, el menú o el gesto: si no se llegó a configurar, no se guarda */
+const cuSale=()=>{const b=CU.id&&cu();CU.id=null;if(b&&b.conf===false&&!Object.keys(b.pasos).length){D.curso=D.curso.filter(x=>x.id!=b.id);save("curso")}};
+A.cuBack=()=>{cuSale();go("ini")};
+A.i_flecha=t=>LS.set("pizza-flecha",t.checked?"1":"");
 A.cuDel=async d=>{if(!await ask("¿Eliminar esta preparación?"))return;if(dlg.open)dlg.close();D.curso=D.curso.filter(x=>x.id!=d.id);save("curso");CU.id=null;go("ini")};
 const deshacer=(t,fn)=>{toast(t);const e=$("toast"),u=document.createElement("button");u.textContent="Deshacer";e.appendChild(u);e.classList.add("act");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on","act"),6000);u.onclick=()=>{fn();toast("Recuperado")}};
 /* Eliminar desde el inicio. Sin empezar: directo y se puede deshacer. Ya empezada: pregunta antes. */
@@ -1217,7 +1220,7 @@ A.tipoEd=d=>{const o=TIPOS[+d.i],n=(prompt("Nuevo nombre",o)||"").trim();if(n&&n
 A.tipoDel=async d=>{const o=TIPOS[+d.i];if(TIPOS.length<2){toast("Debe quedar al menos un tipo");return}if(!await ask("¿Eliminar «"+o+"»?","Sus pizzas pasarán al primer tipo que quede."))return;TIPOS.splice(+d.i,1);D.piz.forEach(p=>{if(p.tipo==o)p.tipo=TIPOS[0]});save("piz");svT();V.aj()};
 const thInit=()=>{const v=LS.get("pizza-theme")||"";document.querySelectorAll("#thS button").forEach(b=>b.classList.toggle("on",b.dataset.v==v))};
 A.th=d=>{LS.set("pizza-theme",d.v);theme();thInit()};
-V.aj=()=>{V.resp();main.insertAdjacentHTML("beforeend",`<div class="card"><h2>Apariencia</h2><div class="seg" id="thS"><button type="button" data-a="th" data-v="light">Claro</button><button type="button" data-a="th" data-v="dark">Oscuro</button><button type="button" data-a="th" data-v="">Automático</button></div></div>${tiposH()}`);thInit()};
+V.aj=()=>{V.resp();main.insertAdjacentHTML("beforeend",`<div class="card"><h2>Apariencia</h2><div class="seg" id="thS"><button type="button" data-a="th" data-v="light">Claro</button><button type="button" data-a="th" data-v="dark">Oscuro</button><button type="button" data-a="th" data-v="">Automático</button></div><label class="chk" style="margin-top:12px"><input type="checkbox" data-a="flecha"${LS.get("pizza-flecha")?" checked":""}>Mostrar la flecha de volver</label></div>${tiposH()}`);thInit()};
 V.resp=()=>{main.innerHTML=`<div class="card" id="cta"></div><div class="card"><h2>Copia en la nube</h2><p class="nota">Todo lo que apuntas, fotos incluidas, se guarda solo en Supabase cuando hay internet. También queda en este dispositivo para usar la app sin conexión.</p><p class="nota" id="nbI" role="status"></p><div class="row"><button class="p" data-a="nubeYa">Guardar ahora</button><button data-a="nubeVer">Copias anteriores</button></div><details class="dd"><summary>Usar una clave en vez de la cuenta</summary><div><p class="nota">Con tu correo y contraseña no te hace falta. Quien tenga esta clave puede ver tus datos.</p><div class="row"><button data-a="nubeClave">Copiar mi clave</button><button data-a="nubeOtra">Usar otra clave</button></div></div></details></div><div class="card"><h2>Respaldo en archivo</h2><p class="nota">Además de la nube, puedes guardar una copia en un archivo. Las fotos van aparte.</p><div class="row"><button class="p" data-a="exp">Respaldo de datos</button><button data-a="expF">Respaldo de fotos</button></div><div class="row"><label class="fbtn">Restaurar respaldo (datos o fotos)<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p class="nota" id="fc"></p></div>`;
  
  $("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{try{const J=JSON.parse(rd.result);if(J.fotos){const ks=Object.keys(J.fotos);if(!confirm("Se restaurarán "+ks.length+" fotos. ¿Continuar?"))return;for(const k of ks){await fPut(k,await(await fetch(J.fotos[k])).blob());delete FU[k]}toast("¡Fotos recuperadas!");V.aj();return}const j=J.datos;if(!j||!confirm("Esto reemplaza los datos actuales por los de la copia. ¿Continuar?"))return;Object.keys(K).forEach(c=>{if(Array.isArray(j[c])){D[c]=j[c];save(c)}});TIPOS.splice(0,TIPOS.length,...(D.tipos.length?D.tipos:["Pizza","Ripieno","Focaccia"]));toast("¡Todo recuperado!");V.aj()}catch(x){toast("Ese archivo no me vale")}};rd.readAsText(f)};bkInfo();nubeInfo();fKeys().then(k=>{const e=$("fc");if(e)e.textContent="Fotos guardadas en este dispositivo: "+k.length}).catch(()=>{})};
@@ -1327,9 +1330,11 @@ $("bk").className="bkt";bkInfo();
 $("nav").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.dataset.v)go(e.target.dataset.v)});
 const menu=o=>{$("nav").classList.toggle("open",o);$("ov").hidden=!o;$("burger").setAttribute("aria-expanded",o)};
 $("burger").onclick=()=>menu(true);$("ov").onclick=()=>menu(false);
-function show(){const h=location.hash.slice(1);cur=V[h]?h:"ini";fillCur=null;$("ttl").textContent=cur=="ini"?"MiPizzaLab":T[cur];V[cur]();
+function show(){const h=location.hash.slice(1);cur=V[h]?h:"ini";if(cur!="curso")cuSale();fillCur=null;$("ttl").textContent=cur=="ini"?"MiPizzaLab":T[cur];V[cur]();
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.k==(MP[cur]||cur)));menu(false);window.scrollTo(0,0)}
 function go(v){if(location.hash=="#"+v)show();else location.hash=v}
+/* Si se abre directamente en otra pantalla, el inicio queda detrás para poder volver */
+if(history.length<2&&location.hash.length>1&&location.hash!="#ini"){const h=location.hash;history.replaceState(null,"","#ini");history.pushState(null,"",h)}
 window.addEventListener("hashchange",show);NB_.on=true;show();nubeInit();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){const had=!!navigator.serviceWorker.controller;
