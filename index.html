@@ -226,10 +226,10 @@ dialog{border:0;border-radius:24px}
 /* Fermentaciones */
 .fz{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
 .fzh{display:flex;align-items:center;gap:10px}.fzh>b{flex:1;font-weight:600}.fzh .ib{margin:0 -8px 0 -6px;font-size:1.3rem;flex:none}
-.fzb{display:flex;align-items:center;gap:6px;margin-top:6px}.fzb input{width:52px;flex:none;margin:0;padding:8px 4px;text-align:center;font-weight:600;background:var(--bg);border:1.5px solid var(--line)}.fzb span{color:var(--mut)}.fzb button{margin-left:auto;padding:8px 12px}
-.fzb button,.fzp,.rlj button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.fzb svg,.fzp svg,.rlj svg{width:16px;height:16px;flex:none}
+.fz{display:flex;align-items:flex-start;gap:10px}.fzm{flex:1;min-width:0}.fzm>b{display:block;font-weight:600;line-height:34px}.fzc{width:44px;height:44px;min-height:0;padding:0;margin:-4px -2px 0 0;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}.fz.run .fzi{margin-right:-50px}.fz.ok .fzc{background:var(--card);color:var(--sec);border-color:var(--line)}.fzc svg{width:20px;height:20px}.fzb{display:flex;align-items:center;gap:6px;margin-top:2px}.fzb input{width:44px;flex:none;margin:0;min-height:0;height:36px;padding:4px;text-align:center;font-weight:600;background:var(--bg);border:1.5px solid var(--line)}.fzb span{color:var(--mut)}
+.fzp,.rlj button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.fzp svg,.rlj svg{width:16px;height:16px;flex:none}
 .fzp{width:100%;margin-top:10px}
-.fzi>summary{margin-top:2px;padding:4px 0;font-weight:600}.fzi small{display:block;color:var(--mut);font-size:.84rem}.fzi .ya{color:var(--acc)}
+.fzi>summary{margin-top:0;padding:2px 0;font-weight:600}.fzi small{display:block;color:var(--mut);font-size:.84rem}.fzi .ya{color:var(--acc)}
 .fz.run{border:2px solid var(--sec);background:var(--res)}.fz.ok{background:var(--res)}
 .rlj{background:var(--sec);color:var(--sect);border-radius:16px;padding:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:4px}.rlj.ya{background:var(--accb);color:#fff}.rlj.no{background:var(--res);color:var(--ink)}
 .rlj>b{font-size:1.5rem;line-height:1.2}.rlj small{font-size:.88rem}.rlj button{margin:8px 0 4px;background:var(--card);color:var(--ink);border:0;font-weight:600}
@@ -350,7 +350,7 @@ dialog.kt{display:none;flex-direction:column}dialog.kt[open]{display:flex}dialog
 .tile:nth-child(n) svg,.tile small{color:inherit}
 .tile:nth-child(1){background:#a63f30;color:#fff}.tile:nth-child(2){background:#dcb06a;color:#1c1712}.tile:nth-child(3){background:#55652a;color:#fff}
 .fz,.fz.ok{border-radius:16px;background:var(--bg)}.fzb input,details.g .fz .fzb input{background:var(--card);border-color:transparent}
-.fz.run{border:1px solid transparent;background:#55652a;color:#fff}.fz.run .fzi>summary,.fz.run span,.fz.run small,.fz.run .fzi .ya{color:#fff}.fz.run .fzb input,details.g .fz.run .fzb input,.fz.run .fzb button{background:#fdf6e6;color:#1c1712;border-color:transparent}.fz.run .fsw .k{color:var(--amb)}.fz.run .fsw.frio .k{color:var(--fri)}
+.fz.run{border:1px solid transparent;background:#55652a;color:#fff}.fz.run .fzi>summary,.fz.run span,.fz.run small,.fz.run .fzi .ya{color:#fff}.fz.run .fzb input,details.g .fz.run .fzb input,.fz.run .fzc{background:#fdf6e6;color:#1c1712;border-color:transparent}.fz.run .fsw .k{color:var(--amb)}.fz.run .fsw.frio .k{color:var(--fri)}
 .dsl.k-fz{border-radius:16px}
 #pa,#ea,#hza,#psd,.fbtn{background:var(--bg);border-color:transparent;font-weight:600}
 #spl{background:var(--card)}
@@ -923,13 +923,15 @@ function fzInfo(b,k){const p=b.pasos[k]||{},t=pasoT(b,k),h=nv(p.est)*36e5,r=p.r|
  if(b.fin)return["Empezó "+cuando(t),""];const e=t+h;
  return[h?e<=now?`<span class="ya">Terminó ${cuando(e)}</span>`:"Termina "+cuando(e):"En marcha, lleva "+fmtDur(now-t),`<small>Empezó ${cuando(t)}${h?" · lleva "+fmtDur(now-t):""}${h&&e>now?" · faltan "+fmtDur(e-now):""}</small>${h?"":"<small>Sin tiempo fijo: cuenta hasta que la termines. Si pones uno, te digo la hora.</small>"}`]}
 const CHK=()=>SVGI('<path d="M5 12l5 5 9-10"/>');
-const PLAY=()=>SVGI('<path d="M7 4l13 8-13 8z" fill="currentColor"/>'),STOP=()=>SVGI('<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>');
+const PLAY=()=>SVGI('<path d="M7 4l13 8-13 8z" fill="currentColor"/>'),PAUSA=()=>SVGI('<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/>'),STOP=()=>SVGI('<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>');
 const fzNum=(s,i)=>(s=="m"?"Reposo ":"Fermentación ")+(i+1);
 document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.fzo;if(k)CU.fzo[k]=e.target.open},true);
 function fzRow(b,lt,ph,i){const k=cuKey(lt,i),p=b.pasos[k]||{},t=pasoT(b,k),run=cuRun(b)==k,ok=t&&!run,m=Math.round(nv(p.est)*60),inf=fzInfo(b,k),nom=fzNum(lt,i),at=`data-id="${b.id}" data-k="${k}"`,o=ph.k=="amb"?"frio":"amb";
- return desl(`<div class="fz${run?" run":ok?" ok":""}"><div class="fzh"><button type="button" class="fsw ${ph.k}" data-a="fzK" ${at} data-v="${o}" aria-label="${fzNom(ph)}. Cambiar a ${fzNom({k:o}).toLowerCase()}"><span class="k">${SVGI(FI[ph.k])}</span></button><b>${nom}</b></div>
- ${ok?"":`<div class="fzb"><input id="feh_${k}" data-a="fzh" data-k="${k}" inputmode="numeric" value="${m?Math.floor(m/60):""}" placeholder="0" aria-label="Horas"><span>h</span><input id="fem_${k}" data-a="fzh" data-k="${k}" inputmode="numeric" value="${m?m%60:""}" placeholder="0" aria-label="Minutos"><span>min</span>${run?`<button type="button" data-a="fzFin" ${at}>${STOP()}Terminar</button>`:`<button type="button" class="p" data-a="fzPlay" ${at}>${PLAY()}Empezar</button>`}</div>${!t&&!m&&!b.fin&&cuSteps(b)[cuCi(b)+1]?.[0]==k?'<small class="nota">Déjalo en 0 si no sabes cuánto va a estar.</small>':""}`}
- ${t||inf[1]?`<details class="fzi kd" data-fzo="${b.id+k}"${CU.fzo[b.id+k]?" open":""}><summary><span data-fzi="${k}">${inf[0]}</span></summary><div data-fzd="${k}">${inf[1]}</div></details>`:""}${cuSig(b,k)?`<button type="button" class="fzp" data-a="fzCont" ${at}>${PLAY()}Continuar esta fermentación</button>`:""}</div>`,`data-a="fzDel" data-id="${b.id}" data-s="${lt}" data-i="${i}"`,`data-a="${t?"gpT":"fzEd"}" ${at}`,"k-fz")}
+ /* Un solo botón: play para empezar o seguir por donde iba, pausa para parar */
+ const bt=(a,l,ic,c="")=>`<button type="button" class="fzc${c}" data-a="${a}" ${at} aria-label="${l} ${nom.toLowerCase()}">${ic}</button>`;
+ return desl(`<div class="fz${run?" run":ok?" ok":""}"><button type="button" class="fsw ${ph.k}" data-a="fzK" ${at} data-v="${o}" aria-label="${fzNom(ph)}. Cambiar a ${fzNom({k:o}).toLowerCase()}"><span class="k">${SVGI(FI[ph.k])}</span></button><div class="fzm"><b>${nom}</b>
+ ${ok?"":`<div class="fzb"><input id="feh_${k}" data-a="fzh" data-k="${k}" inputmode="numeric" value="${m?Math.floor(m/60):""}" placeholder="0" aria-label="Horas"><span>h</span><input id="fem_${k}" data-a="fzh" data-k="${k}" inputmode="numeric" value="${m?m%60:""}" placeholder="0" aria-label="Minutos"><span>min</span></div>`}
+ ${t||inf[1]?`<details class="fzi kd" data-fzo="${b.id+k}"${CU.fzo[b.id+k]?" open":""}><summary><span data-fzi="${k}">${inf[0]}</span></summary><div data-fzd="${k}">${inf[1]}</div></details>`:""}</div>${run?bt("fzFin","Parar",PAUSA()):!t?bt("fzPlay","Empezar",PLAY()," p"):cuSig(b,k)?bt("fzCont","Continuar",PLAY()):""}</div>`,`data-a="fzDel" data-id="${b.id}" data-s="${lt}" data-i="${i}"`,`data-a="${t?"gpT":"fzEd"}" ${at}`,"k-fz")}
 const HECHO={b1:["Biga amasada","Amasada"],m1:["Masa amasada","Amasada"],m3:["Bolas hechas","Hechas"],mt:["Empiezo a montar","Empezaste"],h:["Empiezo a hornear","Empezaste"]};
 function phaseUI(b,k){const r=stOf(k),a=r?b.fz[r[0]]||[]:[],p=b.pasos[k]||{},t=pasoT(b,k),at=`data-id="${b.id}" data-k="${k}"`;
  const hecho=a.length?"":t?`<div class="fzh" style="margin-top:12px"><span style="flex:1">${HECHO[k][1]} <b>${cuando(t)}</b></span>${ic("edit","gpT",at)}</div>`:`<button type="button" class="p fzp" data-a="fzPlay" ${at}>${CHK()}${HECHO[k][0]}</button>`;
@@ -942,13 +944,13 @@ const pasoPon=(b,o)=>{Object.assign(b.pasos[o.k]=b.pasos[o.k]||{},o.v,{sk:false}
 /* Editar una que no ha empezado es poner cuánto se quiere */
 A.fzEd=d=>{const e=$("feh_"+d.k);if(e){e.focus();e.select()}};
 A.fzPlay=d=>{const b=cu(d.id);pasoPon(b,{k:d.k,v:{t:new Date().toISOString(),f:null}});const x=cuNx(b);toast(x&&x.pl>Date.now()?cuAcc(b,x.s)+" "+cuando(x.pl):"¡Apuntado!")};
-A.fzFin=d=>{const b=cu(d.id);pasoPon(b,{k:d.k,v:{f:new Date().toISOString()}});toast("Guardado: estuvo "+fmtDur(cuDur(b,d.k)))};
+A.fzFin=d=>{const b=cu(d.id);pasoPon(b,{k:d.k,v:{f:new Date().toISOString()}});if(cuSig(b,d.k)){CU.ui.g[cuGrp(d.k)]=true;cuR()}toast("Guardado: estuvo "+fmtDur(cuDur(b,d.k)))};
 /* Tarjeta de arriba: qué está en marcha, hasta qué hora y qué viene después */
 function cuReloj(b){const{R,ci}=cuPlan(b),now=Date.now(),z=R[R.length-1],h=!b.fin&&z.pl!=null?`<small>Siguiendo estos tiempos${ci<0?", si empiezas ahora":""}, hornearás ${cuando(Math.max(z.pl,now))}.</small>`:"";
  if(b.fin)return`<div class="card"><b>Terminada</b> el ${fmtT(b.fin)}${cuFerm(b)?`<br><small class="nota">${cuFerm(b)}</small>`:""}</div>`;
  if(ci<0)return h?`<div class="rlj no">${h}</div>`:"";const sg=R[ci+1];if(!sg)return"";
  const k=cuRun(b),ac=esc(cuAcc(b,sg.s)),ir=`<button type="button" data-a="cuGo" data-g="${cuGrp(sg.k)}">Ir a ese paso</button>`;
- if(!k)return`<div class="rlj ya"><small>Ahora toca</small><b>${ac}</b>${ir}${cuSig(b,R[ci].k)?`<button type="button" data-a="fzCont" data-id="${b.id}" data-k="${R[ci].k}">${PLAY()}Continuar ${stOf(R[ci].k)[0]=="m"?"el ":"la "}${fzNum(...stOf(R[ci].k)).toLowerCase()}</button>`:""}${h}</div>`;
+ if(!k)return`<div class="rlj ya"><small>Ahora toca</small><b>${ac}</b>${ir}${h}</div>`;
  const e=sg.pl,ya=e!=null&&e<=now,r=stOf(k),mis=stOf(sg.k)&&stOf(sg.k)[0]==r[0];
  return`<div class="rlj${ya?" ya":""}"><small>${FZN[r[0]]} ${fzNom(cuPh1(b,k)).toLowerCase()} · lleva ${fmtDur(now-pasoT(b,k))}</small>${e==null?`<b>Sin tiempo fijo</b><span>Cuenta hasta que la termines. Si pones cuánto quieres que esté, te digo la hora.</span>`:`<b>${ya?"¡Toca ya!":cuando(e).replace(/^./,c=>c.toUpperCase())}</b><span>${ac}</span>${ya?"":`<small>Faltan ${fmtDur(e-now)}</small>`}`}${mis?`<button type="button" data-a="fzPlay" data-id="${b.id}" data-k="${sg.k}">${PLAY()}${ya?"Hecho, empezar la siguiente":"Pasar ya a la siguiente"}</button>`:`<button type="button" data-a="fzFin" data-id="${b.id}" data-k="${k}">${STOP()}Terminar esta fermentación</button>`}${h}</div>`}
 
