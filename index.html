@@ -327,7 +327,7 @@ if(v)e.remove();else{const c=matchMedia("(prefers-reduced-motion:reduce)").match
 
 <script>
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const VERSION="4.3.0";
+const VERSION="4.3.1";
 const $=i=>document.getElementById(i),main=$("main"),dlg=$("dlg");
 const nv=v=>{const x=parseFloat(String(v??"").replace(",","."));return isNaN(x)?0:x},r1=x=>Math.round(x*10)/10;
 const fmt=(v,d=1)=>v.toLocaleString("es-ES",{maximumFractionDigits:d}),eur=v=>v.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
@@ -731,7 +731,7 @@ A.fzDel=async d=>{const b=cu(d.id),a=b.fz[d.s],i=+d.i,P=b.pasos;if(pasoT(b,cuKey
 A.i_fzh=t=>{const b=cu(),k=t.dataset.k,m=nv($("feh_"+k).value)*60+nv($("fem_"+k).value);(b.pasos[k]=b.pasos[k]||{}).est=m>0?String(Math.round(m/60*1e4)/1e4):"";save("curso");cuAlarm();paintQ()};
 /* Texto de cada fermentación: cambia con el reloj, así que se repinta aparte de los campos */
 function fzInfo(b,k){const p=b.pasos[k]||{},t=pasoT(b,k),h=nv(p.est)*36e5,r=p.r||{},now=Date.now();
- if(!t)return[r.nh?"La otra vez no quedó apuntado cuánto estuvo.":"",r.e&&h&&Math.abs(nv(r.e)*36e5-h)>=6e4&&r.d==p.est?`La otra vez querías ${fmtDur(nv(r.e)*36e5)} y estuvo ${fmtDur(h)}.`:"",r.tp?`La otra vez: ${esc(r.tp)} °C.`:"",r.n?`Tu nota: «${esc(r.n)}»`:""].filter(Boolean).map(x=>`<small>${x}</small>`).join("");
+ if(!t)return[r.nh?"La otra vez no quedó apuntado cuánto estuvo.":"",r.e&&h&&Math.abs(nv(r.e)*36e5-h)>=6e4&&r.d==p.est?`La otra vez querías ${fmtDur(nv(r.e)*36e5)} y estuvo ${fmtDur(h)}.`:"",r.am>=6e4?`La otra vez tardaste ${fmtDur(r.am)} en amasar.`:"",r.tp?`La otra vez: ${esc(r.tp)} °C.`:"",r.n?`Tu nota: «${esc(r.n)}»`:""].filter(Boolean).map(x=>`<small>${x}</small>`).join("");
  const d=cuDur(b,k);if(d!=null)return`<b>Estuvo ${fmtDur(d)}</b><small>${h&&fmtDur(h)!=fmtDur(d)?"Querías "+fmtDur(h)+" · ":""}De ${cuando(t)} a ${cuando(cuFinT(b,k))}</small>`;
  if(b.fin)return`<small>Empezó ${cuando(t)}</small>`;const e=t+h;
  return(h?e<=now?`<b class="ya">Ya ha terminado, era ${cuando(e)}</b>`:`<b>Termina ${cuando(e)}</b>`:"<b>En marcha</b>")+`<small>Empezó ${cuando(t)} · lleva ${fmtDur(now-t)}${h&&e>now?" · faltan "+fmtDur(e-now):""}</small>${h?"":"<small>Pon cuánto quieres que esté y te digo la hora.</small>"}`}
@@ -744,7 +744,7 @@ function fzRow(b,lt,ph,i){const k=cuKey(lt,i),p=b.pasos[k]||{},t=pasoT(b,k),run=
 const HECHO={b1:["Biga amasada","Amasada"],m1:["Masa amasada","Amasada"],m3:["Bolas hechas","Hechas"],mt:["Empiezo a montar","Empezaste"],h:["Empiezo a hornear","Empezaste"]};
 function phaseUI(b,k){const r=stOf(k),a=r?b.fz[r[0]]||[]:[],p=b.pasos[k]||{},t=pasoT(b,k),at=`data-id="${b.id}" data-k="${k}"`;
  const hecho=a.length?"":t?`<p style="margin:12px 0 0">${HECHO[k][1]} <b>${cuando(t)}</b></p><button type="button" class="lnk" data-a="gpT" ${at}>Corregir la hora</button>`:`<button type="button" class="p fzp" data-a="fzPlay" ${at}>${CHK()}${HECHO[k][0]}</button>`;
- if(!r)return hecho;const tp=nv(p.temp),tH=a[0]&&a[0].k=="amb"&&!b.rap&&nv(p.est)>0&&tp>0&&tp!=20?`<p class="nota" style="margin:6px 0 0">Con ${fmt(tp,0)} °C ≈ ${fmtDur(nv(p.est)*36e5*Math.pow(2,(20-tp)/8))} (horas pensadas para 20 °C)</p>`:"";
+ if(!r)return hecho+(k=="mt"&&!t&&p.r&&nv(p.est)>0?`<p class="nota" style="margin:8px 0 0">La otra vez pasaron ${fmtDur(nv(p.est)*36e5)} desde que empezaste a montar hasta hornear.</p>`:"");const tp=nv(p.temp),tH=a[0]&&a[0].k=="amb"&&!b.rap&&nv(p.est)>0&&tp>0&&tp!=20?`<p class="nota" style="margin:6px 0 0">Con ${fmt(tp,0)} °C ≈ ${fmtDur(nv(p.est)*36e5*Math.pow(2,(20-tp)/8))} (horas pensadas para 20 °C)</p>`:"";
  return`${hecho}<h3>${k=="m1"?"Reposo o fermentación":"Fermentaciones"}</h3>${a.map((ph,i)=>fzRow(b,r[0],ph,i)).join("")}${tH}<button type="button" class="fzp" data-a="fzAdd" data-id="${b.id}" data-s="${r[0]}">+ Añadir fermentación</button>`}
 /* Etapa que toca ahora: la de la fermentación en marcha o, si ya terminó, la siguiente */
 const cuEtapa=b=>{const L=cuSteps(b),c=cuCi(b);if(b.fin)return"";if(c<0)return cuGrp(L[0][0]);const r=cuRun(b);return cuGrp(r||(L[c+1]||L[c])[0])};
@@ -888,31 +888,43 @@ A.cuPzX=d=>{const b=cu();b.piz.splice(+d.i,1);save("curso");cuR()};
 /* Pasos con hora de una hornada guardada, casados con los de la preparación nueva. Las hornadas antiguas no guardan k ni fz: se deducen del nombre del paso. */
 const repTipo=l=>{const m=/^(biga|masa|bolas) a la nevera/i.exec(l);if(m)return"z"+{biga:"b",masa:"m",bolas:"f"}[m[1].toLowerCase()]+"frio";
  const n=/^(?:(biga|masa|bolas) a temperatura ambiente|sacar (?:la |las )(biga|masa|bolas))/i.exec(l);if(n)return"z"+{biga:"b",masa:"m",bolas:"f"}[(n[1]||n[2]).toLowerCase()]+"amb";
- return/^amasar la biga/i.test(l)?"b1":/^amasar la masa/i.test(l)?"m1":/^bolear/i.test(l)?"m3":/^estirar/i.test(l)?"mt":/^hornear/i.test(l)?"h":""};
+ return/^amasar la biga/i.test(l)?"b1":/^reposo de la biga/i.test(l)?"b2":/^reposo en bloque/i.test(l)?"m2":/^amasar la masa/i.test(l)?"m1":/^bolear/i.test(l)?"m3":/^estirar/i.test(l)?"mt":/^hornear/i.test(l)?"h":""};
 /* Pasos con hora de una hornada: los guardados o, en las más antiguas, los que quedaron escritos en sus notas */
 const MES3=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const repPr=h=>{if((h.pr||[]).length)return h.pr;const[y,mo]=(h.fecha||hoy()).split("-").map(Number);
  return((h.notas||"")+"\n"+(h.res||"")).split("\n").map(l=>{const m=/^(.+?): [a-záé]{3,4}\.?, (\d{1,2}) ([a-z]{3})[a-z]*\.?, (\d{1,2}):(\d\d)(?: · ([\d.,]+) °C)?(?: \((.*)\))?$/i.exec(l.trim()),me=m?MES3.indexOf(m[3].toLowerCase()):-1;
   return me<0?null:{l:m[1],t:new Date(me+1>mo?y-1:y,me,+m[2],+m[4],+m[5]).toISOString(),tp:m[6]||"",n:m[7]||""}}).filter(Boolean)};
 /* Fermentaciones de una hornada con lo que duró de verdad cada una. Menos de 3 minutos es que se marcó de seguido: no cuenta como tiempo. */
-function repT(h){const E=repPr(h).map(s=>({s,c:s.k&&s.k[0]!="z"?s.k:repTipo(s.l),t:new Date(s.t).getTime()})).filter(x=>x.c&&x.t),fz={b:[],m:[],f:[]},P={};let n=0;
- E.forEach((x,i)=>{const s=x.s,fi=s.f?new Date(s.f).getTime():E[i+1]?E[i+1].t:0,ms=fi-x.t,est=ms>=18e4?String(Math.round(ms/36e5*1e4)/1e4):"",r={tp:s.tp||"",n:s.n||"",e:s.e||"",d:est},z=x.c[0]=="z",lt=z?x.c[1]:{b1:"b",m1:"m",m3:"f"}[x.c];
+function repT(h){const E=repPr(h).map(s=>({s,c:s.k&&s.k[0]!="z"?s.k:repTipo(s.l),t:new Date(s.t).getTime()})).filter(x=>x.c&&x.t).reduce((a,x)=>{const u=a[a.length-1];if(x.c!="b2"&&x.c!="m2")a.push(x);else if(u&&u.c==x.c[0]+"1"&&x.t>=u.t){u.am=x.t-u.t;u.t0=u.t;u.t=x.t;u.s={...u.s,n:[u.s.n,x.s.n].filter(Boolean).join(" · ")}}return a},[]),fz={b:[],m:[],f:[]},P={};let n=0;
+ E.forEach((x,i)=>{const s=x.s,fi=s.f?new Date(s.f).getTime():E[i+1]?E[i+1].t0||E[i+1].t:0,ms=fi-x.t,est=ms>=18e4?String(Math.round(ms/36e5*1e4)/1e4):"",r={tp:s.tp||"",n:s.n||"",e:s.e||"",d:est,am:x.am||0},z=x.c[0]=="z",lt=z?x.c[1]:{b1:"b",m1:"m",m3:"f"}[x.c];
   if(!lt){P[x.c]={r,...(x.c=="mt"&&est?{est}:{})};return}
   const a=fz[lt],k=z?x.c.slice(2):((h.fz||{})[lt]||[{k:"amb"}])[0]?.k;
   if(!z&&!k&&(!est||"f" in s)){P[x.c]={r};return}
   if(z&&a.length==1&&!P[FMS[lt]].est){r.n=[P[FMS[lt]].r.n,r.n].filter(Boolean).join(" · ");a.pop()}
   if(!est)r.nh=true;else n++;P[cuKey(lt,a.length)]={est,r};a.push({k:k||"amb"})});
  if(!n)return null;if(!P.b1)fz.b=[{k:"amb"}];if(!P.m3)fz.f=[{k:"amb"}];return{fz,pasos:P}}
+/* Porcentajes con lo que se pesó de verdad, contando lo corregido a mano */
+const cuReal=b=>{const c=cuCalc(b),f=c.fin,bg=c.on?f:{bf:0,bw:0,bl:0},H=bg.bf+f.ff,q=x=>String(Math.round(x*1e4)/1e4);if(!(H>0))return{...b.p};
+ const p={...b.p,hid:q((bg.bw+f.fw)/H*100),lev:q((bg.bl+f.fl)/H*100),sal:q(f.fs/H*100)};if(bg.bf>0){p.biga=q(bg.bf/H*100);p.bigaHid=q(bg.bw/bg.bf*100);p.levB=q(bg.bl/bg.bf*100)}delete p.levF;delete p.levFb;return p};
+/* Las hornadas de antes de guardar pp: se buscan en la preparación de la que salieron */
+const repPP=h=>{if(h.pp)return{...h.pp};const c=D.curso.find(c=>c.fin&&c.rid==h.rid&&new Date(c.fin).toLocaleDateString("sv-SE")==h.fecha);return c?cuReal(c):null};
 const repUlt=rid=>D.hor.filter(h=>h.t=="masas"&&h.rid==rid).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).find(repT);
 const repPon=(b,h)=>{const T=h&&repT(h);if(T){b.fz=T.fz;b.pasos=T.pasos}if(h)b.rep={g:!!T,fecha:h.fecha,ht:h.ht||"",hm:h.hm||"",nx:h.nx||"",ni:h.ni||""}};
-const repInfo=b=>{const r=b.rep||{};return(r.g?`<p class="nota" style="margin:12px 0 0">Tiempos de tu hornada del ${fd2(r.fecha)}. Puedes cambiarlos.</p>`:"")+repNotas(r)};
+const repHor=b=>(b.rep&&D.hor.find(h=>h.t=="masas"&&h.rid==b.rid&&h.fecha==b.rep.fecha&&repT(h)))||repUlt(b.rid);
+/* En una preparación ya empezada, rellena solo las etapas que siguen sin empezar y sin ningún tiempo puesto */
+const repResto=b=>{const h=repHor(b),T=h&&repT(h);if(!T||b.rap)return;const c=cuCi(b),L=cuSteps(b);let n=0;
+ [["m","m1"],["f","m3"]].forEach(([l,k0])=>{const ks=(b.fz[l]||[]).map((_,i)=>cuKey(l,i)),v=T.fz[l].map((_,i)=>cuKey(l,i));if(L.findIndex(s=>s[0]==k0)<=c||[k0,...ks].some(k=>{const p=b.pasos[k]||{};return p.t||nv(p.est)>0||p.r}))return;
+  const old=b.pasos[k0];ks.forEach(k=>delete b.pasos[k]);b.fz[l]=T.fz[l];[k0,...v].forEach(k=>{if(T.pasos[k])b.pasos[k]=T.pasos[k]});if(old)b.pasos[k0]={...old,...b.pasos[k0]};n++});
+ if(!n)return;if(!pasoT(b,"mt")&&!b.pasos.mt&&T.pasos.mt)b.pasos.mt=T.pasos.mt;b.rep={g:true,fecha:h.fecha,ht:h.ht||"",hm:h.hm||"",nx:h.nx||"",ni:h.ni||""};save("curso")};
+const repInfo=b=>{const r=b.rep||{};return(r.g?`<p class="nota" style="margin:12px 0 0">Tiempos ya puestos con lo que duró de verdad cada cosa el ${fd2(r.fecha)}. Puedes cambiarlos.</p>`:"")+repNotas(r)};
 const repNotas=r=>[["Para la próxima vez",r.nx],["Lo que pensaste aquel día",r.ni],["Horno de aquel día",[r.ht?r.ht+" °C":"",r.hm?r.hm+" min":""].filter(Boolean).join(" · ")]].filter(x=>x[1]).map(([t,v])=>`<div class="bk"><h4>${t}</h4><p>${esc(v)}</p></div>`).join("");
-const repLista=T=>["b","m","f"].map(l=>[l,T.fz[l].filter((_,i)=>T.pasos[cuKey(l,i)])]).filter(x=>x[1].length).map(([l,a])=>`<div class="rpt"><b>${FZN[l]}</b><div>${a.map((ph,i)=>`<span><i class="gpi ${ph.k}">${SVGI(FI[ph.k])}</i>${fzNom(ph)}: <b>${T.pasos[cuKey(l,i)].est?fmtDur(nv(T.pasos[cuKey(l,i)].est)*36e5):"sin apuntar"}</b></span>`).join("")}</div></div>`).join("");
-function repMk(h,m,n,pe){const b={id:uid("u"),fecha:new Date().toISOString(),nombre:"Pizza · "+new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"}),nameAuto:true,tipo:h.tipo||TIPOS[0],rid:m.id,src:m.id,conf:true,n,peso:pe,p:h.pp?{...h.pp}:pFromR(m),rb:{bf:"",hyd:"",bl:""},pasos:{},fz:cuFzDef(),piz:[...(h.piz||[])],fin:null};
- if(h.par&&!h.pp){if(h.par.hid)b.p.hid=String(nv(h.par.hid));if(h.par.biga&&b.p.usaB!=="0")b.p.biga=String(nv(h.par.biga))}
+const repLista=T=>{const P=T.pasos,fila=(n,a)=>a.length?`<div class="rpt"><b>${n}</b><div>${a.map(x=>`<span>${x}</span>`).join("")}</div></div>`:"";
+ return["b","m","f"].map(l=>{const am=(P[FMS[l]]||{r:{}}).r.am;return fila(FZN[l],[...(am>=6e4?[`Amasado: <b>${fmtDur(am)}</b>`]:[]),...T.fz[l].map((ph,i)=>[ph,P[cuKey(l,i)]]).filter(x=>x[1]).map(([ph,p])=>`<i class="gpi ${ph.k}">${SVGI(FI[ph.k])}</i>${fzNom(ph)}: <b>${p.est?fmtDur(nv(p.est)*36e5):"sin apuntar"}</b>`)])}).join("")+fila("Montar",P.mt&&P.mt.est?[`Hasta hornear: <b>${fmtDur(nv(P.mt.est)*36e5)}</b>`]:[])};
+function repMk(h,m,n,pe){const b={id:uid("u"),fecha:new Date().toISOString(),nombre:"Pizza · "+new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"}),nameAuto:true,tipo:h.tipo||TIPOS[0],rid:m.id,src:m.id,conf:true,n,peso:pe,p:repPP(h)||pFromR(m),rb:{bf:"",hyd:"",bl:""},pasos:{},fz:cuFzDef(),piz:[...(h.piz||[])],fin:null};
+ if(h.par&&!repPP(h)){if(h.par.hid)b.p.hid=String(nv(h.par.hid));if(h.par.biga&&b.p.usaB!=="0")b.p.biga=String(nv(h.par.biga))}
  repPon(b,h);return b}
 A.repH=d=>{const h=D.hor.find(y=>y.id==d.h),m=h&&h.t=="masas"&&D.masas.find(x=>x.id==h.rid);if(!m){toast("Solo se pueden repetir hornadas de una masa");return}
- const T=repT(h);openD(`<h2>Repetir hornada</h2><p class="nota">${esc(rn(h))} · ${fd2(h.fecha)}</p><div class="grid"><label>Nº de bolas<input id="rn" inputmode="decimal" value="${esc(h.bolas||"4")}"></label><label>Peso de cada bola (g)<input id="rp" inputmode="decimal" value="${esc(h.peso||"250")}"></label></div><h3>Fermentaciones de aquel día</h3>${T?repLista(T):'<p class="nota">En esta hornada no quedó apuntado ningún tiempo. Puedes repetirla y poner tú los tiempos.</p>'}${repNotas(h)}<div class="row"><button class="p" data-a="repGo" data-h="${h.id}">Preparar</button><button data-a="close">Cerrar</button></div>`)};
+ const T=repT(h);openD(`<h2>Repetir hornada</h2><p class="nota">${esc(rn(h))} · ${fd2(h.fecha)}</p><div class="grid"><label>Nº de bolas<input id="rn" inputmode="decimal" value="${esc(h.bolas||"4")}"></label><label>Peso de cada bola (g)<input id="rp" inputmode="decimal" value="${esc(h.peso||"250")}"></label></div><h3>Lo que duró de verdad aquel día</h3>${T?repLista(T)+'<p class="nota">Al preparar, todos estos tiempos salen ya puestos.</p>':'<p class="nota">En esta hornada no quedó apuntado ningún tiempo. Puedes repetirla y poner tú los tiempos.</p>'}${repNotas(h)}<div class="row"><button class="p" data-a="repGo" data-h="${h.id}">${T?"Preparar con estos tiempos":"Preparar"}</button><button data-a="close">Cerrar</button></div>`)};
 A.repGo=d=>{const h=D.hor.find(y=>y.id==d.h),m=h&&D.masas.find(x=>x.id==h.rid);if(!m)return;const b=repMk(h,m,$("rn").value||"4",$("rp").value||"250");dlg.close();
  cuSync(b,"par");D.curso.push(b);save("curso");go("curso");A.cuOpen({id:b.id})};
 IC.hist='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';IC.rep='<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>';TT.rep="Repetir";
@@ -921,7 +933,7 @@ const cuNew=()=>{D.curso=D.curso.filter(x=>x.conf!==false||Object.keys(x.pasos||
 function cuSync(b,k){const f=1+(nv(b.p.hid)+nv(b.p.sal)+nv(b.p.lev))/100,n=nv(b.n),pe=nv(b.peso);
  const xw=(b.xb||[]).reduce((s,x)=>s+nv(x.n)*nv(x.p),0);if(k=="H"){if(n>0)b.peso=String(r1(Math.max(0,(nv(b.p.H)*f-xw)/n)))}else if(n*pe+xw>0)b.p.H=String(r1((n*pe+xw)/f));
  if(k!="H"&&$("cu_H"))$("cu_H").value=b.p.H;if(k!="peso"&&$("cu_peso"))$("cu_peso").value=b.peso;if(k!="n"&&$("cu_n"))$("cu_n").value=b.n}
-A.cuOpen=d=>{CU.id=d.id;CU.open=undefined;const b=cu();if(b&&b.conf!==false){if(!b.fin&&b.rid&&!Object.keys(b.pasos).length)repPon(b,(b.rep&&D.hor.find(h=>h.rid==b.rid&&h.fecha==b.rep.fecha&&repT(h)))||repUlt(b.rid));cuDefaults(b)}V.curso();scrollTo(0,0)};
+A.cuOpen=d=>{CU.id=d.id;CU.open=undefined;const b=cu();if(b&&b.conf!==false){if(!b.fin&&b.rid){if(Object.keys(b.pasos).length)repResto(b);else{const h=repHor(b);if(h){repPon(b,h);save("curso")}}}cuDefaults(b)}V.curso();scrollTo(0,0)};
 A.cuBack=()=>{const b=cu();if(b&&b.conf===false&&!Object.keys(b.pasos).length){D.curso=D.curso.filter(x=>x.id!=b.id);save("curso")}CU.id=null;go("ini")};
 A.cuDel=async d=>{if(!await ask("¿Eliminar esta preparación?"))return;if(dlg.open)dlg.close();D.curso=D.curso.filter(x=>x.id!=d.id);save("curso");CU.id=null;go("ini")};
 A.i_cutipo=t=>{const b=cu();if(b){b.tipo=t.value;save("curso")}};
@@ -951,7 +963,7 @@ A.cuFin=async d=>{const b=cu(d.id);if(!b)return;if(!b.conf){toast("Primero elige
   D.masas.push(o);bumpMasa(n);save("masas");rid=o.id}
  b.rid=rid;const kr=cuRun(b);if(kr)b.pasos[kr].f=(b.hp||[]).find(Boolean)||new Date().toISOString();b.fin=new Date().toISOString();save("curso");
  const W=f.ff+f.fw+f.fs+f.fl+(c.on?f.bf+f.bw+f.bl:0);
- fHor("masas",rid,null,{bolas:cuNb(b),peso:cuPb(b),par:{hid:fmt(nv(b.p.hid)),biga:c.on?fmt(nv(b.p.biga)):""},pr:cuSteps(b).filter(s=>pasoT(b,s[0])).map(s=>({k:s[0],l:s[1],t:b.pasos[s[0]].t,f:b.pasos[s[0]].f||"",e:b.pasos[s[0]].est||"",tp:b.pasos[s[0]].temp||"",n:b.pasos[s[0]].nota||"",fo:b.pasos[s[0]].fotos||[]})),fe:cuFerm(b),pp:{...b.p},piz:b.piz||[],fz:JSON.parse(JSON.stringify(b.fz)),ni:(b.cc||{}).nota||"",valor:cuVal(b),pzv:cuPzv(b),vm:(b.cc||{}).vm||"",hp:(b.hp||[]).filter(Boolean),tipo:b.tipo||TIPOS[0],...(await cuPh(b))})};
+ fHor("masas",rid,null,{bolas:cuNb(b),peso:cuPb(b),par:{hid:fmt(nv(b.p.hid)),biga:c.on?fmt(nv(b.p.biga)):""},pr:cuSteps(b).filter(s=>pasoT(b,s[0])).map(s=>({k:s[0],l:s[1],t:b.pasos[s[0]].t,f:b.pasos[s[0]].f||"",e:b.pasos[s[0]].est||"",tp:b.pasos[s[0]].temp||"",n:b.pasos[s[0]].nota||"",fo:b.pasos[s[0]].fotos||[]})),fe:cuFerm(b),pp:cuReal(b),piz:b.piz||[],fz:JSON.parse(JSON.stringify(b.fz)),ni:(b.cc||{}).nota||"",valor:cuVal(b),pzv:cuPzv(b),vm:(b.cc||{}).vm||"",hp:(b.hp||[]).filter(Boolean),tipo:b.tipo||TIPOS[0],...(await cuPh(b))})};
 const cuCard=()=>{const a=D.curso.filter(b=>!b.fin&&b.conf!==false);return a.length?`<div class="card"><h2>Masas en curso</h2>${a.map(b=>`<div class="h" data-a="cuOpen" data-id="${b.id}" style="cursor:pointer"><span>${esc(b.nombre)}</span><span class="nota">${esc(cuShort(b))}</span></div>`).join("")}</div>`:""};
 
 let alT=[];
