@@ -290,7 +290,7 @@ dialog[open]:not(#fv){animation:sube .22s cubic-bezier(.2,.8,.3,1)}
 @keyframes sube{from{transform:translateY(40px);opacity:0}}
 dialog:not(#fv)>.row:last-child,#fm>.row:last-child{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--card);margin:14px -18px calc(-18px - env(safe-area-inset-bottom,0px));padding:12px 18px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:2}
 dialog>.row:last-child button,#fm>.row:last-child button{flex:1 1 auto}
-dialog.kt{display:none;flex-direction:column}dialog.kt[open]{display:flex}dialog.kt>*{flex:none}dialog.kt>.row:last-child{margin-top:auto!important;margin-bottom:-20px;bottom:-20px}
+dialog.kt{display:none;flex-direction:column}dialog.kt[open]{display:flex}dialog.kt>*{flex:none}dialog.kt>.row:last-child{margin-top:auto!important;margin-bottom:-20px!important;bottom:-20px!important}
 .sheet{gap:0}.sheet button{background:none;border-top:1px solid var(--line);border-radius:0;padding:12px 4px;min-height:52px}.sheet button:first-child{border-top:0}.sheet button.p{color:var(--sec);background:none}
 .dd .grid{padding:0 14px 14px}
 @media (min-width:640px){dialog:not(.kt):not(#fv){margin:auto;max-width:600px;border-radius:20px}}
