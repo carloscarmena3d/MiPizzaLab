@@ -338,6 +338,7 @@ dialog.kt{display:none;flex-direction:column}dialog.kt[open]{display:flex}dialog
 .dsl.k-fz{border-radius:16px}
 #pa,#ea,#hza,#psd,.fbtn{background:var(--bg);border-color:transparent;font-weight:600}
 #spl{background:var(--card)}
+.cz3{margin:8px 0 0;background:var(--card)}.cz3 button{min-height:40px;font-size:.88rem}.cz3 [aria-selected=true]{background:var(--sec);color:var(--sect)}.wi.f,.sw2 .f{color:var(--acc)}.sw2 .f.on{background:var(--acc);border-color:var(--acc);color:var(--acct)}
 </style>
 </head>
 <body>
@@ -445,27 +446,44 @@ const DB={
  f:[16,3,()=>'<path d="M-1.500 .5Q0-1.300 1.500 .3Q1.400 .9 1 .8Q0-.3-1 1Q-1.500 1-1.500 .5z" fill="#f5cf2e"/>'],
  z:[26,3,()=>'<ellipse rx="1" ry=".5" fill="#4a5f25"/>'],
  i:[24,3,()=>'<circle r=".5" fill="#2b2320"/>']};
-/* n puntos repartidos por igual en un círculo de radio T: se parte de una espiral y cada punto se va al centro de su zona */
-const RJ=[];for(let x=-19;x<20;x++)for(let y=-19;y<20;y++)if(x*x+y*y<=361)RJ.push([x/19,y/19]);
-const reparto=(R,n,T,mv=.16)=>{const g=R()*6.283;let P=Array.from({length:n},(_,i)=>{const d=Math.sqrt((i+.5)/n),a=i*2.39996+g;return[Math.cos(a)*d,Math.sin(a)*d]});
- for(let v=0;v<7;v++){const S=P.map(()=>[0,0,0]);RJ.forEach(q=>{let b=0,m=9;P.forEach((c,i)=>{const d=(c[0]-q[0])**2+(c[1]-q[1])**2;if(d<m){m=d;b=i}});const c=S[b];c[0]+=q[0];c[1]+=q[1];c[2]++});P=P.map((c,i)=>S[i][2]?[S[i][0]/S[i][2],S[i][1]/S[i][2]]:c)}
- const j=mv*T/Math.sqrt(n);return P.map(c=>[c[0]*T*1.08+(R()-.5)*2*j,c[1]*T*1.08+(R()-.5)*2*j])};
-const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+/* Forma de la comida según su tipo. En el calzone, w="h" es dentro, "f" fuera y "d" después del horno; en lo demás, "f" cuenta como al horno */
+const esCz=p=>/calzone|ripieno/i.test(p.tipo||""),esFo=p=>/focaccia|teglia|schiacciata/i.test(p.tipo||"");
+const f1=v=>v.toFixed(1),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+/* Contorno suave a mano, como el del logo: a la forma base(ángulo) se le suman ondas lentas y pequeñas. Devuelve la función del borde */
+const ondas=(R,base,v)=>{const w=[[1,.5],[2,1],[3,.9],[4,.6],[5,.5]].map(([k,a])=>[k,a*v*(.6+R()*.8),R()*6.283]);return t=>{const q=base(t),m=1+w.reduce((s,[k,a,f])=>s+a*Math.cos(k*t+f),0);return[q[0]*m,q[1]*m]}};
+const trazo=(f,n=28)=>{const P=Array.from({length:n},(_,i)=>f(i/n*6.283185)),m=(a,b)=>f1((a[0]+b[0])/2)+" "+f1((a[1]+b[1])/2);return"M"+m(P[n-1],P[0])+P.map((q,i)=>"Q"+f1(q[0])+" "+f1(q[1])+" "+m(q,P[(i+1)%n])).join("")+"z"};
+const circ=a=>t=>[a*Math.cos(t),a*Math.sin(t)],rect=(a,b)=>t=>{const c=Math.cos(t),s=Math.sin(t),k=(Math.abs(c/a)**5+Math.abs(s/b)**5)**-.2;return[c*k,s*k]},luna=(a,b,c)=>t=>[a*Math.cos(t),15.5-(Math.sin(t)>0?b:c)*Math.sin(t)];
+/* Zonas donde se reparten los ingredientes: puntos de muestra, cuánto cabe respecto a una pizza y giros que la dejan igual */
+const zona=(ok,k,gi)=>{const S=[];for(let x=-39;x<40;x+=1.7)for(let y=-39;y<40;y+=1.7)if(ok(x,y))S.push([x,y]);return{S,k,gi}},GI=[[1,0,0,1],[-1,0,0,1],[1,0,0,-1],[-1,0,0,-1]];
+const ZN={pz:zona((x,y)=>x*x+y*y<=900,1,Array.from({length:24},(_,k)=>{const c=Math.cos(k*.2618),s=Math.sin(k*.2618);return[c,-s,s,c]})),fo:zona((x,y)=>Math.abs(x)<=35&&Math.abs(y)<=25,1.15,GI),cz:zona((x,y)=>y<=15&&(x/31)**2+((y-19)/31)**2<=1,.55,GI.slice(0,2))};
+/* n puntos por igual en una zona: cada uno se va al centro de los puntos de muestra que tiene más cerca */
+const reparto=(R,n,z,mv=.16)=>{let P=[];for(let i=0;i<n;i++){let b,m=-1;for(let t=0;t<12;t++){const q=z.S[Math.floor(R()*z.S.length)],d=P.length?Math.min(...P.map(c=>dist(c,q))):1;if(d>m){m=d;b=q}}P.push(b)}
+ for(let v=0;v<7;v++){const C=P.map(()=>[0,0,0]);z.S.forEach(q=>{let b=0,m=1e9;P.forEach((c,i)=>{const d=(c[0]-q[0])**2+(c[1]-q[1])**2;if(d<m){m=d;b=i}});const c=C[b];c[0]+=q[0];c[1]+=q[1];c[2]++});P=P.map((c,i)=>C[i][2]?[C[i][0]/C[i][2],C[i][1]/C[i][2]]:c)}
+ const j=mv*Math.sqrt(z.S.length*2.89/Math.PI/n);return P.map(c=>[c[0]+(R()-.5)*2*j,c[1]+(R()-.5)*2*j])};
 /* Gira el reparto para que caiga en los huecos de lo que ya hay */
-const encaja=(P,Q)=>{if(!Q.length)return P;let best=P,m=-1;for(let k=0;k<24;k++){const a=k/24*6.283,c=Math.cos(a),s=Math.sin(a),G=P.map(p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c]),v=G.reduce((t,g)=>t+Math.min(9,...Q.map(q=>dist(g,q))),0);if(v>m){m=v;best=G}}return best};
-function pizzaSVG(p){const po=p.port||{},R=rng([...String(p.id||"x")].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)+(po.seed||0)*977),de=f=>(p.ing||[]).filter(f).map(x=>ing(x.iid)).filter(Boolean),its=de(x=>!x.b),bs=[...de(x=>x.b),...its.filter(esSalsa)];
- let ks=[...new Set(its.filter(i=>i!=bs[0]).map(look).filter(k=>DB[k]))];if(!its.length&&!bs.length)ks=["m","h"];
- const bc=po.base?po.base=="t"?"#a63f2f":"#f3e4b5":bs.length?baseCol(bs[0]):its.length?"#f3e4b5":"#a63f2f";let s=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#59672b"/><circle cx="50" cy="50" r="40" fill="#dcae65"/>`;
- for(let k=0;k<22;k++){const a=k/22*6.283+R()*.2;s+=`<circle cx="${(50+Math.cos(a)*38.3).toFixed(1)}" cy="${(50+Math.sin(a)*38.3).toFixed(1)}" r=".8" fill="#c48f45"/>`}
- s+=`<circle cx="50" cy="50" r="33.5" fill="${bc}"/>`;
- const pon=(k,q)=>{s+=`<g transform="translate(${(50+q[0]).toFixed(1)} ${(50+q[1]).toFixed(1)}) rotate(${(R()*360).toFixed(0)})">${DB[k][2](R)}</g>`},Q=[];
- [[0,13],[1,19],[2,10]].forEach(([c,max])=>{const l=ks.filter(k=>DB[k][1]==c);if(!l.length)return;const tot=l.reduce((t,k)=>t+DB[k][0],0),f=Math.min(1,max/tot),N=l.map(k=>Math.max(3,Math.round(DB[k][0]*f))),
-   H=encaja(reparto(R,N.reduce((a,b)=>a+b,0),29.5),Q),W=l.map(()=>[]);
+const encaja=(P,Q,z)=>{if(!Q.length)return P;let best=P,m=-1;z.gi.forEach(([a,b,c,d])=>{const G=P.map(p=>[p[0]*a+p[1]*b,p[0]*c+p[1]*d]),v=G.reduce((t,g)=>t+Math.min(9,...Q.map(q=>dist(g,q))),0);if(v>m){m=v;best=G}});return best};
+/* Motitas de horno: pocas y en dos o tres grupos, entre el borde de dentro y el de fuera */
+const motas=(R,fu,de,a0=0,a1=6.283)=>{let s="";const g=2+Math.floor(R()*2),o=R();for(let i=0;i<g;i++){const a=a0+(i+o*.8+.1)/g*(a1-a0);for(let k=0,n=2+Math.floor(R()*3);k<n;k++){const t=a+(k-n/2)*(.09+R()*.07),u=fu(t),d=de(t),m=.3+R()*.42;s+=`<circle cx="${f1(d[0]+(u[0]-d[0])*m)}" cy="${f1(d[1]+(u[1]-d[1])*m)}" r="${(.7+R()*.65).toFixed(2)}"/>`}}return`<g fill="#c48f42">${s}</g>`};
+function pizzaSVG(p){const po=p.port||{},cz=esCz(p),fo=!cz&&esFo(p),z=ZN[cz?"cz":fo?"fo":"pz"],R=rng([...String(p.id||"x")].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)+(po.seed||0)*977),
+  de=f=>(p.ing||[]).filter(x=>!cz||x.w=="f"||x.w=="d").filter(f).map(x=>ing(x.iid)).filter(Boolean),its=de(x=>!x.b),bs=[...de(x=>x.b),...its.filter(esSalsa)],liso=!cz&&!fo;
+ let ks=[...new Set(its.filter(i=>i!=bs[0]).map(look).filter(k=>DB[k]))];if(liso&&!its.length&&!bs.length)ks=["m","h"];
+ const bc=liso&&po.base?po.base=="t"?"#a63f2f":"#f3e4b5":bs.length?baseCol(bs[0]):!liso?"":its.length?"#f3e4b5":"#a63f2f",P=(f,c)=>`<path d="${trazo(f,liso?24:36)}" fill="${c}"/>`;
+ let s='<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#59672b"/><g transform="translate(50 50)">';
+ if(cz){const fu=ondas(R,luna(41,41,10),.011),dn=ondas(R,luna(36,33.5,7),.01);s+=P(fu,"#dcb06a");
+  /* Pliegues del borde cerrado */
+  for(let t=.2;t<2.98;t+=.19+R()*.05){const a=dn(t),b=fu(t+.07),c=dn(t+.055);s+=`<path d="M${f1(a[0])} ${f1(a[1])}Q${f1((a[0]+b[0])/2+.8)} ${f1((a[1]+b[1])/2)} ${f1(b[0]*.985)} ${f1(b[1]*.985)}Q${f1((c[0]+b[0])/2)} ${f1((c[1]+b[1])/2)} ${f1(c[0])} ${f1(c[1])}z" fill="#c48f42"/>`}
+  s+=P(dn,"#e8c585")+motas(R,dn,t=>{const q=dn(t);return[q[0]*.72,(q[1]-15.5)*.72+15.5]},.2,2.9);if(bc)s+=P((f=>t=>{const q=f(t);return[q[0],q[1]*.52+2.5]})(ondas(R,circ(23.5),.04)),bc)}
+ else{const fu=ondas(R,fo?rect(43,33):circ(38.6),.011),dn=ondas(R,fo?rect(37.5,27.5):circ(32),.014);s+=P(fu,"#dcb06a");
+  if(bc)s+=P(dn,bc);else s+=P(dn,"#e8c585")+reparto(R,13,z,.3).map(q=>`<path transform="translate(${f1(q[0])} ${f1(q[1])}) rotate(${f1(R()*60-30)})" d="M-3.100 0Q-2.700-2.500 .2-2.400Q3.200-2.200 3 .3Q2.500 2.500-.3 2.400Q-3 2.300-3.100 0z" fill="#d6a95f"/>`).join("");
+  s+=motas(R,fu,dn)}
+ const pon=(k,q)=>{s+=`<g transform="translate(${f1(q[0])} ${f1(q[1])}) rotate(${(R()*360).toFixed(0)})">${DB[k][2](R)}</g>`},Q=[];
+ [[0,13],[1,19],[2,10]].forEach(([c,max])=>{const l=ks.filter(k=>DB[k][1]==c);if(!l.length)return;const tot=l.reduce((t,k)=>t+DB[k][0],0),f=Math.min(z.k,max*z.k/tot),N=l.map(k=>Math.max(3,Math.round(DB[k][0]*f))),
+   H=encaja(reparto(R,N.reduce((a,b)=>a+b,0),z),Q,z),W=l.map(()=>[]);
   /* Por turnos, cada ingrediente coge el hueco más alejado de los suyos: así ninguno se amontona */
   for(let v=0;H.length&&v<40;v++)l.forEach((k,i)=>{if(W[i].length>=N[i]||!H.length||v%Math.max(1,Math.floor(Math.max(...N)/N[i])))return;let b=0,m=-1;H.forEach((h,j)=>{const d=W[i].length?Math.min(...W[i].map(q=>dist(q,h))):R();if(d>m){m=d;b=j}});W[i].push(H.splice(b,1)[0])});
   l.forEach((k,i)=>W[i].forEach(q=>pon(k,q)));Q.push(...W.flat())});
- ks.filter(k=>DB[k][1]==3).forEach(k=>reparto(R,DB[k][0],29,.45).forEach(q=>pon(k,q)));
- return s+"</svg>"}
+ ks.filter(k=>DB[k][1]==3).forEach(k=>reparto(R,Math.round(DB[k][0]*z.k),z,.45).forEach(q=>pon(k,q)));
+ return s+"</g></svg>"}
 const hCh=(h,c)=>[...(h.piz||[]).map(id=>(D.piz.find(x=>x.id==id)||{}).nombre||""),nv(h.bolas)?fmt(nv(h.bolas),0)+(c=="masas"?" bolas":" pizzas"):"",nv(h.peso)?fmt(nv(h.peso),0)+" g":"",...(h.par?[h.par.hid?"Hidr. "+h.par.hid+" %":"",h.par.biga?"Biga "+h.par.biga+" %":""]:[]),h.ht?h.ht+" °C":"",nv(h.hm)?fmt(nv(h.hm))+" min":""].filter(Boolean);
 const parOf=(c,rid)=>{const x=D[c].find(y=>y.id==rid),m=c=="piz"?D.masas.find(z=>z.id==(x||{}).masaId):x,k=m&&met(m);return k?{hid:fmt(k.hid),biga:k.biga>0?fmt(k.biga):""}:undefined};
 const baseCol=i=>{const n=i.nombre||"";return/calabaza|boniato|zanahoria/i.test(n)?"#dd8a2b":/pesto|espinaca|br[oó]coli/i.test(n)?"#7f9440":/pistacho/i.test(n)?"#a9b765":/remolacha/i.test(n)?"#8a2f55":/ricotta|nata|blanca|burrata|mozzarella/i.test(n)?"#f8eed2":/tomate|salsa|passata|nduja/i.test(n)?"#a63f2f":/ajo|aceite/i.test(n)?"#ecd7a0":"#f3e4b5"};
@@ -481,6 +499,8 @@ const ingCh=p=>{const n=(p.ing||[]).map(x=>ing(x.iid)).filter(Boolean).map(i=>i.
 const prepH=(x,n=1,sinEl)=>{const a=(x.ing||[]).map(q=>[q,ing(q.iid)]).filter(([,i])=>i&&(i.el?!sinEl:i.prep));return a.length?`<details class="dd"${sinEl?"":" open"}><summary>Cómo se prepara</summary><div>${a.map(([q,i])=>`<div class="bk2"><h4>${esc(i.nombre)}</h4>${i.el?elBody(i,qb(q,i)*n):`<p>${esc(i.prep)}</p>`}</div>`).join("")}</div></details>`:""};
 const TIPOS=D.tipos.length?[...D.tipos]:["Pizza","Ripieno","Focaccia"],svT=()=>{D.tipos=[...TIPOS];save("tipos")};
 {const i=TIPOS.indexOf("Calzone");if(i>=0){TIPOS.splice(i,1);D.piz.forEach(p=>{if(p.tipo=="Calzone")p.tipo="Ripieno"});svT();save("piz")}}
+/* Dónde va un ingrediente: h al horno (o dentro del calzone), f por fuera del calzone, d después del horno */
+const wz=(q,cz)=>q.w=="d"?"d":cz&&q.w=="f"?"f":"h",WO={h:0,f:1,d:2},wIc=(w,cz)=>w=="d"?LF():cz&&w=="h"?SVGI('<path d="M3 17h18a9 9 0 0 0-18 0z"/><path d="M8 11.500v2M12 10.500v2M16 11.500v2"/>'):FL();
 const FL=()=>SVGI(IC.diario),LF=()=>SVGI('<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19l8-8"/>');
 const pk2=document.createElement("dialog");pk2.id="pk";document.body.appendChild(pk2);
 const sinT=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
@@ -576,14 +596,14 @@ const mcostG=r=>mW(r)>0?mIng(r).reduce((s,[id,g])=>s+gcost(ing(id),g),0)/mW(r):0
 const pcost=p=>{const m=D.masas.find(z=>z.id==p.masaId);return(p.ing||[]).reduce((s,x)=>{const i=ing(x.iid);return s+(i?qb(x,i)*uc(i):0)},0)+(m?mcostG(m)*nv(p.peso):0)};
 const gOpts=()=>[["","— sin vincular —"],...D.ing.filter(i=>i.unidad=="g"&&!i.el).sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")).map(i=>[i.id,i.nombre])];
 function fP(r){
- let rows=(r?.ing||[]).map(x=>({...x})),pk,pt={...(r?.port||{})};const pv=()=>{const e=$("pv");if(e)e.innerHTML=pizzaSVG({id:r?.id||"nueva",ing:rows,port:pt})};
+ let rows=(r?.ing||[]).map(x=>({...x})),pk,pt={...(r?.port||{})};const pv=()=>{const e=$("pv");if(e)e.innerHTML=pizzaSVG({id:r?.id||"nueva",ing:rows,port:pt,tipo:$("f_tipo").value})};
  const cost=()=>{const t=rows.reduce((s,x)=>{const i=ing(x.iid);return s+(i?qb(x,i)*uc(i):0)},0);$("pc").textContent=t>0?"Coste de ingredientes: "+eur(t):""};
- const draw=()=>{$("pr").innerHTML=rows.map((x,i)=>{const it=ing(x.iid),u=x.u||(it?it.unidad:"g"),d=x.w=="d";return desl(`<div class="pr"><div class="ball"><button type="button" class="g1 pb" data-pick="${i}">${it?esc(it.nombre):"Elegir ingrediente…"}</button><button type="button" class="bs${x.b?" on":""}" data-bs="${i}" aria-label="Es la base">Base</button></div><div class="pr2"><input data-i="${i}" data-k="q" inputmode="decimal" value="${esc(x.q)}" placeholder="Cant." aria-label="Cantidad"><select data-i="${i}" data-k="u" aria-label="Unidad">${UNS.map(([k,l])=>`<option value="${k}"${k==u?" selected":""}>${l}</option>`).join("")}</select><span class="sw2"><button type="button" data-sw="${i}" data-v="h" class="h${d?"":" on"}" aria-label="Al horno">${FL()}</button><button type="button" data-sw="${i}" data-v="d" class="d${d?" on":""}" aria-label="Después del horno">${LF()}</button></span></div>${it&&it.el&&elC(it).length?`<p class="nota elm">Lleva ${esc(elC(it).map(a=>a[1].nombre).join(", "))}</p>`:""}</div>`,`data-del="${i}" data-now`)}).join("")||'<p class="vacio">Todavía sin ingredientes.</p>';cost();pv()};
+ const draw=()=>{const cz=esCz({tipo:$("f_tipo").value});$("pr").innerHTML=(cz&&rows.length?'<p class="nota mt0">En el dibujo solo se ve lo de fuera y lo de después del horno.</p>':"")+rows.map((x,i)=>{const it=ing(x.iid),u=x.u||(it?it.unidad:"g"),d=x.w=="d";return desl(`<div class="pr"><div class="ball"><button type="button" class="g1 pb" data-pick="${i}">${it?esc(it.nombre):"Elegir ingrediente…"}</button><button type="button" class="bs${x.b?" on":""}" data-bs="${i}" aria-label="Es la base">Base</button></div><div class="pr2"><input data-i="${i}" data-k="q" inputmode="decimal" value="${esc(x.q)}" placeholder="Cant." aria-label="Cantidad"><select data-i="${i}" data-k="u" aria-label="Unidad">${UNS.map(([k,l])=>`<option value="${k}"${k==u?" selected":""}>${l}</option>`).join("")}</select>${cz?"":`<span class="sw2"><button type="button" data-sw="${i}" data-v="h" class="h${d?"":" on"}" aria-label="Al horno">${FL()}</button><button type="button" data-sw="${i}" data-v="d" class="d${d?" on":""}" aria-label="Después del horno">${LF()}</button></span>`}</div>${cz?`<div class="tabs cz3">${[["h","Dentro"],["f","Fuera"],["d","Después"]].map(([v,l])=>`<button type="button" data-sw="${i}" data-v="${v}" aria-selected="${wz(x,1)==v}">${l}</button>`).join("")}</div>`:""}${it&&it.el&&elC(it).length?`<p class="nota elm">Lleva ${esc(elC(it).map(a=>a[1].nombre).join(", "))}</p>`:""}</div>`,`data-del="${i}" data-now`)}).join("")||'<p class="vacio">Todavía sin ingredientes.</p>';cost();pv()};
  form(r?"Editar pizza":"Nueva pizza",[{k:"nombre",l:"Nombre",w:1},{k:"tipo",l:"Tipo",t:"sel",o:[...TIPOS.map(t=>[t,t]),["__n","+ Nuevo tipo…"]]},{k:"notas",l:"Notas / pasos / horno",t:"area",w:1}],r||{tipo:TIPOS[0]},o=>commit("piz",r,o,"p"),
  {html:`<h3>Ingredientes por pizza</h3><div id="pr"></div><button type="button" id="pa">+ Añadir ingrediente</button><p class="nota" id="pc"></p><details class="dd"><summary>Portada e ilustración</summary><div><div class="pvr"><div id="pv" class="pv"></div><div class="grid" style="flex:1"><div class="full"><div class="ths" id="pcv"></div></div><button type="button" id="psd" class="full">Otra distribución</button></div></div></div></details><details class="dd"><summary>Fotos</summary><div><div class="ths" id="fp"></div></div></details>`,
  init(){pk=picker($("fp"),r?.fotos||[]);{const l=$("f_notas").closest("label"),d=document.createElement("details");d.className="dd";d.innerHTML="<summary>Notas, pasos y horno</summary><div></div>";d.lastChild.appendChild(l);$("pv").closest("details").before(d)}{const t=$("f_tipo");let t0=t.value;t.onchange=()=>{if(t.value!="__n"){t0=t.value;return}const n=(prompt("Nombre del nuevo tipo")||"").trim();if(n&&!TIPOS.includes(n)){TIPOS.push(n);svT();t.insertBefore(new Option(n,n),t.lastChild);t0=n}t.value=t0}}const cvS=()=>{const fs=r?pizFotos(r):[];$("pcv").innerHTML=`<button type="button" class="th${pt.m=="ilu"||!fs.length?" sel":""}" data-pf="ilu" style="font-size:.72rem">Ilustración</button>`+fs.map(f=>`<button type="button" class="th${pt.m!="ilu"&&(pt.f==f||(!pt.f&&f==fs[0]))?" sel":""}" data-pf="${f}"><img data-f="${f}" alt="Foto"></button>`).join("");loadImgs($("pcv"))};cvS();$("pcv").onclick=e=>{const b=e.target.closest("[data-pf]");if(!b)return;if(b.dataset.pf=="ilu"){pt.m="ilu";pt.f=""}else{pt.m="";pt.f=b.dataset.pf}cvS()};$("psd").onclick=()=>{pt.seed=(pt.seed||0)+1;pv()};draw();$("pa").onclick=()=>pickIng(id=>{const it=ing(id);rows.push({iid:id,q:"",u:it.unidad,w:it.mom||"h",b:!!it.el&&/^(base|crema)/i.test(it.nombre)&&!rows.some(x=>x.b)});draw()});
   $("pr").oninput=e=>{const t=e.target;if(t.dataset.k){rows[t.dataset.i][t.dataset.k]=t.value;cost()}};
-  $("pr").onchange=e=>{if(e.target.tagName=="SELECT")draw()};
+  $("f_tipo").addEventListener("change",draw);$("pr").onchange=e=>{if(e.target.tagName=="SELECT")draw()};
   $("pr").onclick=e=>{const b=e.target.closest("[data-del]");if(b){rows.splice(+b.dataset.del,1);draw();return}const bq=e.target.closest("[data-bs]");if(bq){const x=rows[+bq.dataset.bs];x.b=!x.b;draw();return}const w=e.target.closest("[data-sw]");if(w){const x=rows[+w.dataset.sw];x.w=w.dataset.v;draw();return}const k=e.target.closest("[data-pick]");if(k)pickIng(id=>{const it=ing(id),x=rows[+k.dataset.pick];x.iid=id;x.u=it.unidad;x.w=it.mom||"h";draw()})}},
  get:async()=>({ing:rows.filter(x=>x.iid).map(x=>({iid:x.iid,q:x.q,u:x.u||"",w:x.w||"h",b:!!x.b})),port:{...pt},fotos:await pk.get()})})}
 
@@ -687,14 +707,14 @@ A.edPrecio=d=>{const i=ing(d.id),e=i.precios[+d.j];if(!e)return;form("Precio de 
 A.delPrecio=async d=>{const i=ing(d.id);if(!await ask("¿Eliminar este precio?"))return;i.precios.splice(+d.j,1);syncP(i);save("ing");refresh();precios(i.id)};
 /* modo cocina */
 function cocina(c,id){const x=D[c].find(y=>y.id==id);if(!x)return;const m=c=="piz"?D.masas.find(z=>z.id==x.masaId):x,st={n:c=="piz"?"1":"",p:c=="piz"?(x.peso||""):""};
- let mk;
+ let mk;const cz=c=="piz"&&esCz(x);
  if(c=="masas"){const W=mW(x),NB=!(nv(x.bf)>0),PL=PF.map(([k,l])=>[k,NB?({ff:"Harina",fw:"Agua",fs:"Sal",fl:"Levadura"}[k]||l):l]).filter(([k])=>nv(x[k])>0);mk=()=>{const n=nv(st.n),p=nv(st.p),f=n>0&&p>0&&W>0?n*p/W:1;return PL.map(([k,l])=>[l,fmt(nv(x[k])*f)+" g"])}}
- else mk=()=>{const n=nv(st.n)||1,r=[];if(m&&nv(st.p)>0)r.push([(m.nombre||"Masa")+" (masa)",fmt(nv(st.p)*n,0)+" g"]);[...(x.ing||[])].sort((a,b)=>(a.w=="d")-(b.w=="d")).forEach(q=>{const i=ing(q.iid);if(i)r.push([i.nombre,nv(q.q)>0&&q.u!="gusto"?fmt(nv(q.q)*n)+" "+unL(q,i):"al gusto",q.w=="d"?"d":"h",i,qb(q,i)*n])});return r};
+ else mk=()=>{const n=nv(st.n)||1,r=[];if(m&&nv(st.p)>0)r.push([(m.nombre||"Masa")+" (masa)",fmt(nv(st.p)*n,0)+" g"]);[...(x.ing||[])].sort((a,b)=>WO[wz(a,cz)]-WO[wz(b,cz)]).forEach(q=>{const i=ing(q.iid);if(i)r.push([i.nombre,nv(q.q)>0&&q.u!="gusto"?fmt(nv(q.q)*n)+" "+unL(q,i):"al gusto",wz(q,cz),i,qb(q,i)*n])});return r};
  openD(`<h2>${esc(x.nombre||"Sin nombre")}</h2><div class="grid"><label>${c=="masas"?"Nº de bolas":"Nº de pizzas"}<input id="kn" inputmode="decimal" value="${esc(st.n)}"></label><label>${c=="masas"?"Peso de cada bola (g)":"Masa por pizza (g)"}<input id="kp" inputmode="decimal" value="${esc(st.p)}"></label></div>${c=="masas"?'<p class="nota">Déjalo en blanco para usar la receta original.</p>':""}<div id="kl"></div>${c=="piz"?pizHist(x):""}${x.notas?`<details class="dd"><summary>Notas</summary><div><p class="nt" style="color:var(--ink);font-size:1rem;margin:0">${esc(x.notas)}</p></div></details>`:""}<div class="row"><button class="p" data-a="horK" data-c="${c}" data-id="${id}">Registrar hornada</button><button data-a="close">Cerrar</button></div>`);
- let ph=0;const rowH=([l,q,w,i,g])=>i&&i.el?elRow(i,g,q,`<i class="wi ${w}">${w=="d"?LF():FL()}</i>`,""):`<label class="kr"><input type="checkbox"><span>${w?`<i class="wi ${w}">${w=="d"?LF():FL()}</i>`:""}${esc(l)}</span><b>${q}</b></label>`;
+ let ph=0;const rowH=([l,q,w,i,g])=>i&&i.el?elRow(i,g,q,`<i class="wi ${w}">${wIc(w,cz)}</i>`,""):`<label class="kr"><input type="checkbox"><span>${w?`<i class="wi ${w}">${wIc(w,cz)}</i>`:""}${esc(l)}</span><b>${q}</b></label>`;
  const draw=()=>{if(c!="piz"){$("kl").innerHTML=mk().map(rowH).join("");return}
-  const r=mk(),P=[["pp",null],["h",r.filter(q=>q[2]!="d")],["d",r.filter(q=>q[2]=="d")]].filter(a=>a[0]=="pp"?!!prepH(x):a[1].length);if(!P.length){$("kl").innerHTML='<p class="vacio">Todavía sin ingredientes.</p>';return}ph=Math.min(ph,P.length-1);
-  $("kl").innerHTML=(P.length>1?`<div class="sw2 kph">${P.map((a,i)=>`<button type="button" class="${a[0]}${i==ph?" on":""}" data-ph="${i}" aria-label="Paso ${i+1}">${a[0]=="h"?FL():a[0]=="d"?LF():TI.masas}</button>`).join("")}</div>`:"")+(P[ph][0]=="pp"?prepH(x,nv(st.n)||1):P[ph][1].map(rowH).join(""))+(P.length>1?`<div class="kb">${ph>0?`<button type="button" data-ph="${ph-1}">‹ Anterior</button>`:""}${ph<P.length-1?`<button type="button" class="p" data-ph="${ph+1}">Siguiente ›</button>`:""}</div>`:"")};
+  const r=mk(),P=[["pp",null],["h",r.filter(q=>q[2]!="d"&&q[2]!="f")],["f",r.filter(q=>q[2]=="f")],["d",r.filter(q=>q[2]=="d")]].filter(a=>a[0]=="pp"?!!prepH(x):a[1].length);if(!P.length){$("kl").innerHTML='<p class="vacio">Todavía sin ingredientes.</p>';return}ph=Math.min(ph,P.length-1);
+  $("kl").innerHTML=(P.length>1?`<div class="sw2 kph">${P.map((a,i)=>`<button type="button" class="${a[0]}${i==ph?" on":""}" data-ph="${i}" aria-label="Paso ${i+1}">${a[0]=="pp"?TI.masas:wIc(a[0],cz)}</button>`).join("")}</div>`:"")+(cz&&P[ph][0]!="pp"?`<h3>${{h:"Dentro del calzone",f:"Por fuera, antes del horno",d:"Después del horno"}[P[ph][0]]}</h3>`:"")+(P[ph][0]=="pp"?prepH(x,nv(st.n)||1):P[ph][1].map(rowH).join(""))+(P.length>1?`<div class="kb">${ph>0?`<button type="button" data-ph="${ph-1}">‹ Anterior</button>`:""}${ph<P.length-1?`<button type="button" class="p" data-ph="${ph+1}">Siguiente ›</button>`:""}</div>`:"")};
  $("kl").onclick=e=>{const b=e.target.closest("[data-ph]");if(b){ph=+b.dataset.ph;draw()}};
  $("kn").oninput=e=>{st.n=e.target.value;draw()};$("kp").oninput=e=>{st.p=e.target.value;draw()};draw();dlg.classList.add("kt");wake()}
 A.cocina=d=>cocina(d.c,d.id);
@@ -1009,7 +1029,7 @@ const cuPh=async b=>{const ftp={},all=CU.pc?await CU.pc.get():[];for(const id of
 A.cuSt=d=>{const b=cu();b.cc=b.cc||{};b.cc[d.w]=b.cc[d.w]==+d.v?0:+d.v;save("curso");document.querySelectorAll('[data-a="cuSt"][data-w="'+d.w+'"]').forEach(x=>x.classList.toggle("on",+x.dataset.v<=b.cc[d.w]))};
 A.i_cc=t=>{const b=cu();b.cc=b.cc||{};b.cc.nota=t.value;save("curso")};
 A.cuHp=d=>{const b=cu(),i=+d.i;b.hp=b.hp||[];b.hp[i]=b.hp[i]?null:new Date().toISOString();save("curso");cuR()};
-A.cuEye=d=>{const b=cu(),p=D.piz.find(x=>x.id==d.p);if(!p)return;const tk=(b.tk||{})[p.id]||{};openD(`<h2>${esc(p.nombre)}</h2>${[...(p.ing||[])].sort((a,c)=>(a.w=="d")-(c.w=="d")).map(q=>{const i=ing(q.iid),at=`data-a="cuTk" data-p="${p.id}" data-i="${q.iid}"${tk[q.iid]?" checked":""}`;return i&&i.el?elRow(i,qb(q,i),qtxt(q,i),`<i class="wi ${q.w=="d"?"d":"h"}">${q.w=="d"?LF():FL()}</i>`,at):i?`<label class="kr"><input type="checkbox" data-a="cuTk" data-p="${p.id}" data-i="${q.iid}"${tk[q.iid]?" checked":""}><span><i class="wi ${q.w=="d"?"d":"h"}">${q.w=="d"?LF():FL()}</i>${esc(i.nombre)}</span><b>${qtxt(q,i)}</b></label>`:""}).join("")||'<p class="vacio">Sin ingredientes.</p>'}${prepH(p,1,1)}<div class="row"><button data-a="close">Cerrar</button></div>`)};
+A.cuEye=d=>{const b=cu(),p=D.piz.find(x=>x.id==d.p);if(!p)return;const cz=esCz(p);const tk=(b.tk||{})[p.id]||{};openD(`<h2>${esc(p.nombre)}</h2>${[...(p.ing||[])].sort((a,c)=>WO[wz(a,cz)]-WO[wz(c,cz)]).map(q=>{const i=ing(q.iid),at=`data-a="cuTk" data-p="${p.id}" data-i="${q.iid}"${tk[q.iid]?" checked":""}`;return i&&i.el?elRow(i,qb(q,i),qtxt(q,i),`<i class="wi ${wz(q,cz)}">${wIc(wz(q,cz),cz)}</i>`,at):i?`<label class="kr"><input type="checkbox" data-a="cuTk" data-p="${p.id}" data-i="${q.iid}"${tk[q.iid]?" checked":""}><span><i class="wi ${wz(q,cz)}">${wIc(wz(q,cz),cz)}</i>${esc(i.nombre)}</span><b>${qtxt(q,i)}</b></label>`:""}).join("")||'<p class="vacio">Sin ingredientes.</p>'}${prepH(p,1,1)}<div class="row"><button data-a="close">Cerrar</button></div>`)};
 A.cuTk=(d,t)=>{const b=cu();b.tk=b.tk||{};(b.tk[d.p]=b.tk[d.p]||{})[d.i]=t.checked;save("curso")};
 A.cuPzA=()=>{const b=cu();pickIng(id=>{b.piz=b.piz||[];if(!b.piz.includes(id)){b.piz.push(id);save("curso");cuR()}},D.piz)};
 A.cuPzX=d=>{const b=cu();b.piz.splice(+d.i,1);save("curso");cuR()};
