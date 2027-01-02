@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MiPizzaLab</title>
 <meta name="theme-color" content="#fdf6e6">
 <script>try{const t=localStorage.getItem("pizza-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -18,6 +18,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1912;--card:#29241a;--ink:#f3e9d3;--mut:#b5a88a;--line:#453d2c;--acc:#e08d84;--acct:#1d1912;--sec:#aebd74;--sect:#1d1912;--res:#352f22;--side:#14160c;--sidet:#f3e6cb;--accb:#8a2831;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1d1912;--card:#29241a;--ink:#f3e9d3;--mut:#b5a88a;--line:#453d2c;--acc:#e08d84;--acct:#1d1912;--sec:#aebd74;--sect:#1d1912;--res:#352f22;--side:#14160c;--sidet:#f3e6cb;--accb:#8a2831;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
+/* sin zoom con los dedos: solo desplazar */html,dialog{touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2{font-weight:600;letter-spacing:-.01em}
 h2{font-size:1.02rem;margin:0 0 12px}h3{font-size:.84rem;font-weight:600;margin:18px 0 6px;color:var(--sec)}
@@ -409,7 +410,7 @@ let t=0,u=0;pinta(0);const paso=n=>{if(fin)return;t+=u?Math.min(n-u,34)/1000:0;u
 
 <script>
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const VERSION="5.8.0";
+const VERSION="5.9.0";
 const $=i=>document.getElementById(i),main=$("main"),dlg=$("dlg");
 const nv=v=>{const x=parseFloat(String(v??"").replace(",","."));return isNaN(x)?0:x},r1=x=>Math.round(x*10)/10;
 const fmt=(v,d=1)=>v.toLocaleString("es-ES",{maximumFractionDigits:d}),eur=v=>v.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
@@ -1466,7 +1467,7 @@ async function nubeSync(man){
   if(nubeHay()){const j=nubeCopia(),h=nubeHash(j);
    if(man||h!=nubeM().hash){const ts=await nubeRpc("pizza_save_backup",{p_data:JSON.parse(j),p_device:nubeDev()});if(key!=nubeKey())return;nubeSet({ts,hash:h})}}
   const left=await nubeFotos();
-  nubeSet({err:left?"Datos guardados, pero "+(left==1?"queda 1 foto":"quedan "+left+" fotos")+" sin subir.":""});if(nubeHay())nubeSet({ok:new Date().toISOString()});
+  nubeSet({err:left?"Datos guardados, pero "+(left==1?"queda 1 foto":"quedan "+left+" fotos")+" sin subir.":""});if(nubeHay())nubeSet({ok:new Date().toISOString()});nubeBaja();
   if(man)toast(left?"Datos guardados; faltan fotos":nubeHay()?"¡Guardado en la nube!":"Aún no hay nada que guardar")
  }catch(e){nubeSet({err:e.off?"Sin conexión: se guardará al volver internet.":"No se pudo guardar en la nube. Se volverá a intentar."});if(man)toast("No se pudo guardar en la nube")}
  finally{NB_.busy=false;nubeInfo();if(NB_.again){NB_.again=false;nubeLuego()}}}
@@ -1480,6 +1481,9 @@ async function nubeFotos(){
   try{await nubeFn("put",id,{body:b});S.add(id)}catch(e){if(![400,413,415,507].includes(e.st))throw e;NB_.bad.add(id);left++}}
  return left}
 async function nubeFoto(id){if(!NB_.on||navigator.onLine===false||(NB_.f&&!NB_.f.has(id)))return null;try{const b=await nubeFn("get",id,{blob:true});await fx("readwrite",x=>x.put(b,id));return b}catch(e){return null}}
+/* Baja las fotos que solo están en la nube, para verlas también sin internet. Con datos móviles no: se bajan al verlas. */
+async function nubeBaja(){const c=navigator.connection||{};if(NB_.baja||!NB_.f||c.type=="cellular"||c.saveData)return;NB_.baja=true;const key=nubeKey();
+ try{const hay=new Set(await fKeys());for(const id of NB_.f){if(key!=nubeKey())break;if(!hay.has(id)&&JSON.stringify(D).includes(id)&&!await nubeFoto(id))break}}catch(e){}finally{NB_.baja=false}}
 /* Sustituye los datos locales por una copia. Antes guarda los actuales en pizza-antes-de-cargar. */
 async function nubeCargar(id){
  const r=(await nubeRpc("pizza_get_backup",{p_id:id}))[0],j=r&&r.data,d=j&&j.datos;
